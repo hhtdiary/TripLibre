@@ -70,7 +70,6 @@ struct FlightEditor: View {
     @State private var aircraft = ""
     @State private var seat = ""
     @State private var notes = ""
-    @State private var lookupNote = ""
 
     var body: some View {
         NavigationStack {
@@ -83,7 +82,6 @@ struct FlightEditor: View {
                 LabeledContent("Flight number") { TextField("Flight number", text: $number) }
                 LabeledContent("Aircraft") { TextField("Aircraft", text: $aircraft) }
                 LabeledContent("Seat") { TextField("Seat", text: $seat) }
-                if !lookupNote.isEmpty { Text(lookupNote).font(.caption).foregroundStyle(Toon.muted) }
                 Section {
                     TextField("Notes", text: $notes, axis: .vertical).accessibilityLabel("Notes")
                 } header: { Text("Notes").toonSectionText() }
@@ -110,8 +108,8 @@ struct FlightEditor: View {
         var f = flight ?? Flight(date: Fmt.ymd(date))
         f.date = Fmt.ymd(date)
         f.originCode = o; f.destinationCode = d
-        f.origin = imp.airport(o)?.coordinate ?? f.origin
-        f.destination = imp.airport(d)?.coordinate ?? f.destination
+        f.origin = (try? imp.airportPlace(o))??.coordinate ?? f.origin
+        f.destination = (try? imp.airportPlace(d))??.coordinate ?? f.destination
         f.distance = nil
         f.airline = airline.isEmpty ? nil : airline
         f.flightNumber = number.isEmpty ? nil : number
@@ -119,10 +117,7 @@ struct FlightEditor: View {
         f.seat = seat.isEmpty ? nil : seat
         f.notes = notes.isEmpty ? nil : notes
         f.updatedAt = Date()
-        if f.origin == nil || f.destination == nil, imp.airportCount() == 0 {
-            lookupNote = L("Saved without coordinates. Download the airport list in Settings to get distances and map routes.")
-        }
-        model.perform { try model.store.upsertFlight(f); _ = try imp.airportPlace(o); _ = try imp.airportPlace(d) }
+        model.perform { try model.store.upsertFlight(f) }
         dismiss()
     }
 }

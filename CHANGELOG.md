@@ -7,6 +7,10 @@ single summary, so release notes aren't kept anywhere else in the repository.
 
 ## Unreleased
 
+- **Airport list download removed** (#130): Settings no longer offers to download the OurAirports list, so the app has
+  no network access of its own beyond Apple's geocoder and map tiles. Airport codes in flights and imported trips now
+  resolve to the places you saved with that IATA code (*Places › Code*); schema v9 drops the unused `airports` table.
+  The privacy policy, App Store privacy details, `SECURITY.md` and the website are updated to match.
 - **Real security policy** (#129): `SECURITY.md` replaces GitHub's template with what to report, how to report it
   privately (GitHub's private vulnerability reporting) and response times. Repository links now point to
   `hhtdiary/TripLibre` instead of relying on the redirect from the old `zyang91/TripLibre` address.

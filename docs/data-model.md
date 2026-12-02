@@ -130,10 +130,6 @@ most common currency and list the others separately.
 
 `id, name, kind (semester|job|residence|vacation|research_trip|other), start_date, end_date (inclusive, NULL = ongoing), notes`.
 
-### airports
-
-Reference data from OurAirports (public domain), downloaded on request: `iata, icao, name, municipality, country, lat, lon, type`.
-
 ### audit_log
 
 `id, ts, entity_type (visit|trip|trip_segment|place|flight|stamp|expense), entity_id, action, field, old_value, new_value`.

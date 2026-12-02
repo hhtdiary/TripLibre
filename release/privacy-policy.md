@@ -29,7 +29,6 @@ in these cases:
 |---|---|---|
 | One place's coordinates, to look up its address | Only if you turn on *Settings › Look up addresses* (off by default) | Apple (CLGeocoder) |
 | Map tiles for the area on screen | Whenever a map is visible | Apple Maps |
-| Nothing about you; a public airport list is downloaded | Only when you tap *Download airport list* | OurAirports data on GitHub Pages |
 | Whatever you choose to share | When you use *Export › Share* | The app or person you pick |
 
 Apple's handling of geocoding and map requests is covered by Apple's privacy policy.

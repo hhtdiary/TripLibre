@@ -293,12 +293,11 @@ struct EditExportTests {
     @Test func importTripsAndFlights() throws {
         let store = try TravelStore.inMemory()
         let imp = Importer(store: store)
-        let airports = """
-        id,ident,type,name,latitude_deg,longitude_deg,elevation_ft,continent,iso_country,iso_region,municipality,scheduled_service,gps_code,iata_code,local_code,home_link,wikipedia_link,keywords
-        1,KPHL,large_airport,Philadelphia International Airport,39.871899,-75.241096,36,NA,US,US-PA,Philadelphia,yes,KPHL,PHL,PHL,,,
-        2,KSLC,large_airport,Salt Lake City International Airport,40.785749,-111.979746,4227,NA,US,US-UT,Salt Lake City,yes,KSLC,SLC,SLC,,,
-        """
-        #expect(try imp.importAirports(csv: airports) == 2)
+        // airport codes resolve through the user's own places (Places › Code)
+        try store.upsertPlace(Place(name: "Philadelphia International Airport", coordinate: Coordinate(39.871899, -75.241096),
+                                    radius: 1500, category: .airport, code: "PHL", source: .manual))
+        try store.upsertPlace(Place(name: "Salt Lake City International Airport", coordinate: Coordinate(40.785749, -111.979746),
+                                    radius: 1500, category: .airport, code: "SLC", source: .manual))
         let res = try imp.importTrips(csv: """
         date,start_time,end_time,origin,destination,mode,distance_km,purpose,notes
         2026-08-18,08:00,10:30,PHL,SLC,airplane,,travel,"first trip, west"
@@ -314,6 +313,8 @@ struct EditExportTests {
         let f = try imp.importFlights(csv: "date,origin,destination,airline,flight_number\n2026-08-25,SLC,PHL,DL,1234\n")
         #expect(f.imported == 1)
         #expect(Analytics.flightStats(try store.flights()).routes["PHL–SLC"] == 2)
+        #expect(try store.flights().allSatisfy { $0.origin != nil && $0.destination != nil })
+        #expect(try imp.airportPlace("JFK") == nil)                       // no saved place, no coordinates
     }
 
     @Test func gpxImport() throws {

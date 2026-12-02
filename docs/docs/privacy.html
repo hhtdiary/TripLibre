@@ -46,7 +46,6 @@ these cases:</p>
   <tr><td><b>Nothing, by default</b></td><td>—</td><td>—</td></tr>
   <tr><td>One place coordinate at a time</td><td>Only if Settings › <i>Look up addresses</i> is on (off by default)</td><td>Apple's geocoder (CLGeocoder)</td></tr>
   <tr><td>Map tile requests for the visible area</td><td>Whenever a map is on screen</td><td>Apple Maps</td></tr>
-  <tr><td>Nothing about you (it downloads a public CSV)</td><td>Only when you tap <i>Download airport list</i> and confirm</td><td>The OurAirports data mirror on GitHub Pages (<code>davidmegginson.github.io</code>)</td></tr>
   <tr><td>Whatever you choose to share</td><td>Export › Share</td><td>The destination you pick</td></tr>
 </table></div>
 <p>Suggesting which of your saved places a stop was (<i>Is this one of your places?</i> on a visit, <i>Which place
@@ -113,10 +112,9 @@ behaviour. Its App Store privacy details were written from this page, and this p
 data handling changes.</p>
 
 <h2>Verifying it yourself</h2>
-<p>Because TripLibre is open source, you don't have to take this page's word for it. All network access is in three places:</p>
+<p>Because TripLibre is open source, you don't have to take this page's word for it. All network access is in two places:</p>
 <ul>
   <li><code>App/Location/PlaceGeocoder.swift</code>: optional reverse geocoding</li>
-  <li>The airport-list download in <code>App/Screens/SettingsView.swift</code> (URL in <code>Importer.ourAirportsURL</code>)</li>
   <li>MapKit views (map tiles)</li>
 </ul>
 <p>Export contents are defined in <code>Packages/HHTCore/Sources/HHTCore/Export/Exporter.swift</code>, and Erase in

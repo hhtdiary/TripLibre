@@ -92,7 +92,6 @@ backed up (Settings › Back up database now, then copy the backup off the phone
 - [ ] *Look up addresses (Apple)* on → a new place gets an address; off again
 - [ ] Export: *Range*, *Include raw GPS points*, *Create export* → *Share N files…* opens the share sheet
 - [ ] Import: *Import past trips (CSV)*, *Import flights (CSV)*, *Import GPX track* (with a small test file)
-- [ ] *Download airport list (OurAirports)* → *Download* / *Cancel*
 - [ ] *Back up database now* (file appears in Files › TripLibre › Backups)
 - [ ] *Rebuild last 7 days from raw data*, *Rebuild everything from raw data* (corrections survive)
 - [ ] Experimental › *Diary agent* toggle shows/hides its tab; *Ask your diary*, *Send*, *Open this day in the diary*
