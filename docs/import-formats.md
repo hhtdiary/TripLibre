@@ -13,8 +13,8 @@ date,start_time,end_time,origin,destination,mode,distance_km,purpose,notes
 
 Optional: `origin_lat, origin_lon, destination_lat, destination_lon, tz`.
 
-Origin/destination resolution: 3-letter uppercase code → airport (needs the airport list) → existing place by name or
-code → coordinates (creates a place) → otherwise the name is kept in `notes`.
+Origin/destination resolution: existing place by name or code (an airport is a place you saved with its IATA code in
+*Places › Code*) → coordinates (creates a place) → otherwise the name is kept in `notes`.
 `mode` uses the codes in data-model.md (`walk, bicycle, car_driver, bus, subway, commuter_rail, intercity_rail, airplane, …`);
 `purpose` likewise (`home, work, school, meal, shopping, recreation, social, personal_business, medical, travel, transfer, escort, other`).
 Airplane rows also create a flight. Imported trips are `source = imported_csv`, `user_status = manual`.
@@ -26,7 +26,8 @@ date,origin,destination,departure_time,arrival_time,airline,flight_number,aircra
 2026-08-18,PHL,SLC,08:00,10:30,DL,1234,A321,23C,economy,
 ```
 
-Only `date, origin, destination` are required. Distances need the airport list (Settings › Download airport list).
+Only `date, origin, destination` are required. Distances need a saved place for each airport code (*Places › Code*);
+without one the flight is kept without coordinates.
 
 ## GPX
 

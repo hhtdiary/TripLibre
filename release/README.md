@@ -47,5 +47,5 @@ Things found while preparing this kit. None of them are fixed in this folder.
 8. **"Always" permission.** The app asks for When In Use first and then explains how to upgrade to Always, which is what
    guideline 5.1.5 expects. Keep it that way; don't gate the app on Always.
 9. ~~Reviewer data.~~ **Done:** `review-demo/sample-day.gpx` (one de-identified day; attach it for App Review).
-10. **Experimental agent tab** (Settings › Experimental). It makes no network calls today (the only `URLSession` use
-    in the app is the airport download). If it ever calls a model server, the privacy answers have to change.
+10. **Experimental agent tab** (Settings › Experimental). It makes no network calls today (the app has no `URLSession`
+    use at all). If it ever calls a model server, the privacy answers have to change.

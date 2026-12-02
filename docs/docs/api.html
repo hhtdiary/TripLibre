@@ -170,7 +170,7 @@ do not check it.</p>
     <div class="sig"><code>importTrips(csv:, defaultTimeZone:) -&gt; Result</code><span>Past trips. Format on <a href="using-the-app.html#importing-history">Using the app</a>.</span></div>
     <div class="sig"><code>importFlights(csv:, defaultTimeZone:) -&gt; Result</code></div>
     <div class="sig"><code>importGPX(_ data: Data) -&gt; (count, start, end)</code><span>Adds raw points; run <code>process(from:to:)</code> on the returned range.</span></div>
-    <div class="sig"><code>importAirports(csv:) -&gt; Int</code><span>OurAirports CSV. Then <code>airport(_ code:)</code>, <code>airportPlace(_ code:)</code>.</span></div>
+    <div class="sig"><code>airportPlace(_ code:) -&gt; Place?</code><span>The place you saved with that IATA code (<i>Places › Code</i>), if any.</span></div>
   </div>
 </div>
 

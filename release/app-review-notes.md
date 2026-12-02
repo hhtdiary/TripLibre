@@ -20,7 +20,7 @@ WHY BACKGROUND LOCATION
 The app's core feature is an automatic diary of the user's trips, like a travel survey. Trips happen while the app is in the background, so it uses the "location" background mode. The app first asks for "While Using"; it explains in Settings how to upgrade to "Always", and it works (with gaps) without it. GPS runs only while the user is moving; when they stop, the app switches GPS off and relies on a geofence, visit monitoring and significant-change monitoring to wake again. Recording can be stopped any time in Settings › Record location. The "fetch" background mode refreshes the diary and the widgets (BGTaskScheduler identifier com.zyang91.hht.refresh).
 
 DATA AND NETWORK
-Location data never goes to the developer, who runs no server. The only network use is Apple Maps tiles, optional address lookup with Apple's CLGeocoder (off by default), and an on-request download of a public airport list. Exports are only shared when the user picks a destination in the share sheet.
+Location data never goes to the developer, who runs no server. The only network use is Apple Maps tiles and optional address lookup with Apple's CLGeocoder (off by default). Exports are only shared when the user picks a destination in the share sheet.
 
 The app is open source (Apache 2.0): https://github.com/hhtdiary/TripLibre
 ```

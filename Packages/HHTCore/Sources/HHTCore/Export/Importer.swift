@@ -1,6 +1,6 @@
 import Foundation
 
-/// Imports: historical trips CSV, flights CSV, GPX tracks, and the OurAirports reference table.
+/// Imports: historical trips CSV, flights CSV and GPX tracks.
 /// Formats: docs/import-formats.md.
 public final class Importer {
     public let store: TravelStore
@@ -12,64 +12,14 @@ public final class Importer {
         public var messages: [String] = []
     }
 
-    // MARK: - Airports (OurAirports airports.csv)
+    // MARK: - Airports
 
-    public static let ourAirportsURL = URL(string: "https://davidmegginson.github.io/ourairports-data/airports.csv")!
-
-    /// Load large/medium airports with an IATA code. Replaces the table.
-    @discardableResult
-    public func importAirports(csv text: String) throws -> Int {
-        let records = CSV.parseRecords(text)
-        var n = 0
-        try store.db.transaction {
-            try store.db.run("DELETE FROM airports")
-            for r in records {
-                guard let iata = r["iata_code"], iata.count == 3, let type = r["type"],
-                      type == "large_airport" || type == "medium_airport" || type == "small_airport",
-                      r["scheduled_service"] == "yes" || type == "large_airport",
-                      let lat = r["latitude_deg"].flatMap(Double.init), let lon = r["longitude_deg"].flatMap(Double.init)
-                else { continue }
-                try store.db.run("INSERT OR REPLACE INTO airports(iata, icao, name, municipality, country, lat, lon, type) VALUES (?,?,?,?,?,?,?,?)",
-                                 iata.uppercased(), r["gps_code"] ?? r["ident"], r["name"] ?? iata, r["municipality"],
-                                 r["iso_country"], lat, lon, type)
-                n += 1
-            }
-        }
-        return n
-    }
-
-    public struct Airport: Equatable, Sendable {
-        public var iata: String
-        public var name: String
-        public var municipality: String?
-        public var country: String?
-        public var coordinate: Coordinate
-    }
-
-    public func airport(_ code: String) -> Airport? {
-        guard let r = try? store.db.query("SELECT * FROM airports WHERE iata = ?", code.uppercased()).first else { return nil }
-        return Airport(iata: r.string("iata") ?? code, name: r.string("name") ?? code, municipality: r.string("municipality"),
-                       country: r.string("country"), coordinate: Coordinate(r.double("lat") ?? 0, r.double("lon") ?? 0))
-    }
-
-    public func airportCount() -> Int { (try? store.db.scalar("SELECT COUNT(*) FROM airports").description).flatMap { Int($0) } ?? 0 }
-
-    /// Find or create the Place for an airport code (category airport).
+    /// The Place for an airport code: one the user saved with that code (Places › Code). Nil when there is none.
     public func airportPlace(_ code: String) throws -> Place? {
-        let c = code.uppercased()
-        if let r = try store.db.query("SELECT * FROM places WHERE code = ? AND merged_into IS NULL AND deleted = 0 LIMIT 1", c).first {
-            return TravelStore.place(r)
-        }
-        guard let a = airport(c) else { return nil }
-        if let existing = try store.matchPlace(a.coordinate, slack: 1500), existing.category == .airport {
-            var p = existing
-            if p.code == nil { p.code = c; try store.upsertPlace(p) }
-            return p
-        }
-        let p = Place(name: a.name, coordinate: a.coordinate, radius: 1500, city: a.municipality, country: a.country,
-                      category: .airport, code: c, source: .importedCSV)
-        try store.upsertPlace(p)
-        return p
+        let c = code.uppercased().trimmingCharacters(in: .whitespaces)
+        guard !c.isEmpty else { return nil }
+        return try store.db.query("SELECT * FROM places WHERE code = ? AND merged_into IS NULL AND deleted = 0 LIMIT 1", c)
+            .first.map(TravelStore.place)
     }
 
     // MARK: - Place resolution for CSV rows
@@ -159,11 +109,10 @@ public final class Importer {
 
     func importFlightRow(_ r: [String: String], tz: TimeZone, tripID: String?) throws -> Bool {
         guard let date = r["date"], let o = r["origin"]?.uppercased(), let d = r["destination"]?.uppercased() else { return false }
-        let oa = airport(o), da = airport(d)
+        let oa = try airportPlace(o), da = try airportPlace(d)
         let dep = r["departure_time"].flatMap { $0.isEmpty ? nil : Self.parseDateTime(date: date, time: $0, tz: tz) }
         var arr = r["arrival_time"].flatMap { $0.isEmpty ? nil : Self.parseDateTime(date: date, time: $0, tz: tz) }
         if let a = arr, let dp = dep, a <= dp { arr = a.addingTimeInterval(86_400) }
-        _ = try airportPlace(o); _ = try airportPlace(d)
         let f = Flight(tripID: tripID, date: date, originCode: o, destinationCode: d, origin: oa?.coordinate,
                        destination: da?.coordinate, departure: dep, arrival: arr, airline: r["airline"],
                        flightNumber: r["flight_number"], aircraftType: r["aircraft_type"], seat: r["seat"], cabin: r["cabin"],

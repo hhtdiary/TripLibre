@@ -352,6 +352,10 @@ enum Schema {
         LEFT JOIN places dp ON dp.id = COALESCE(dv.place_id, t.destination_place_id)
         WHERE t.deleted = 0;
         """,
+        // v9 — the OurAirports download is gone (issue #130): airport codes now resolve through the user's own places.
+        """
+        DROP TABLE airports;
+        """,
     ]
 
     static func migrate(_ db: SQLiteConnection) throws {

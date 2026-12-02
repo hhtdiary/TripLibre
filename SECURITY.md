@@ -18,11 +18,11 @@ builds don't get backported fixes.
 Report anything that could expose or damage a user's data, for example:
 
 - Location, visit, trip or place data leaving the device other than as described on the
-  [privacy page](https://triplibre.hhtdiary.org/docs/privacy.html) (reverse geocoding, the airport-list download and
-  MapKit map tiles are the only network access).
+  [privacy page](https://triplibre.hhtdiary.org/docs/privacy.html) (reverse geocoding and MapKit map tiles are the
+  only network access).
 - Exports, backups or snapshots that contain more than documented, or end up somewhere readable by other apps.
 - **Erase all data** or **Delete backups…** leaving data behind.
-- Crashes or corrupt databases that can be triggered by an imported file (GPX, CSV, airport list).
+- Crashes or corrupt databases that can be triggered by an imported file (GPX or CSV).
 - Anything in the website (`docs/`) that could harm visitors.
 
 Ordinary bugs, feature requests and questions about how inference works belong in

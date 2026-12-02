@@ -16,7 +16,6 @@ lets the developer or a partner access it beyond what's needed to serve a reques
 | Place names, notes, costs, flights | No | No |
 | Address lookup (optional, off by default) | One coordinate to Apple's CLGeocoder, answered in real time | No: Apple's own service, not retained by the developer |
 | Map tiles | Visible area to Apple MapKit | No: Apple framework, same as any MapKit app |
-| Airport list download | Plain GET of a public CSV; sends nothing about the user | No |
 | Exports | Only when the user shares them, to a destination they pick | No: user-initiated sharing isn't collection |
 | Crash logs | Only Apple's own opt-in diagnostics | No: not via a developer SDK |
 

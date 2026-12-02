@@ -198,8 +198,8 @@ the next trip on that route gets that mode automatically.</p></div>
     airport, hotel, friend/family, medical. Categories drive default trip purposes and the "time away from home" metric.
     Use <i>Merge into another place…</i> when one place was detected twice. <i>Floor / unit</i> (e.g. "Floor 2",
     "Suite 400") tells apart places in the same building when you <a href="#saved-places-nearby">review a stop</a>.</li>
-  <li><b>Flights</b>: airplane trips create a flight record automatically. Download the airport list
-    (Settings › <i>Download airport list</i>) so airports get IATA codes and great-circle distances.</li>
+  <li><b>Flights</b>: airplane trips create a flight record automatically. Give each airport
+    you use its IATA code (Places › <i>Code</i>) so flights get coordinates and great-circle distances.</li>
   <li><b>Life phases</b>: named date ranges such as "Fall 2026" or "Summer internship". Stats can compare any two phases side by side.</li>
 </ul>
 
@@ -214,7 +214,6 @@ the next trip on that route gets that mode automatically.</p></div>
     saved places when you review it (50 m to 500 m, 150 m by default).</td></tr>
   <tr><td>Export for analysis</td><td>Range (everything or last 30 days), <i>Include raw GPS points</i>, <b>Create export</b>, then share the files.</td></tr>
   <tr><td>Import</td><td>Past trips (CSV), flights (CSV), GPX tracks. Formats below.</td></tr>
-  <tr><td>Airports</td><td>Download the public OurAirports list. Nothing about you is sent.</td></tr>
   <tr><td>Database</td><td>Rebuild the last 7 days or everything from raw data, back up now, erase all data.</td></tr>
 </table></div>
 
@@ -246,7 +245,7 @@ GeoJSON for places and routes, and a SQLite snapshot. See <a href="data.html">Da
 2026-08-18,08:00,10:30,PHL,SLC,airplane,,travel,
 2026-08-19,23:30,00:15,Home,Penn,subway,,school,"end before start = next day"</code></pre>
 <p>Optional columns: <code>origin_lat, origin_lon, destination_lat, destination_lon, tz</code>. Origins and destinations resolve
-as: 3-letter code → airport, then existing place by name or code, then coordinates (creates a place), else the name is kept in notes.</p>
+as: existing place by name or code (an airport is a place saved with its IATA code), then coordinates (creates a place), else the name is kept in notes.</p>
 
 <h3>Flights: flights.csv</h3>
 <pre data-lang="text"><code>date,origin,destination,departure_time,arrival_time,airline,flight_number,aircraft_type,seat,cabin,notes

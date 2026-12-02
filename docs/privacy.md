@@ -8,5 +8,4 @@ It covers what is stored and where, every case in which the app uses the network
 statement in the code.
 
 Summary: no account, no server, no analytics SDK, no sync. Location data stays on the iPhone unless you export it.
-The only network requests are optional address lookup (off by default, Apple's geocoder), map tiles (Apple Maps) and
-an on-request download of the public airport list.
+The only network requests are optional address lookup (off by default, Apple's geocoder) and map tiles (Apple Maps).

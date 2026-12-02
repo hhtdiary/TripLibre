@@ -29,8 +29,6 @@ struct SettingsView: View {
     @State private var confirmDeleteBackups = false
     @State private var dailySnapshotCount = 0
     @State private var filesBackupCount = 0
-    @State private var confirmAirports = false
-    @State private var airportCount = 0
     /// Applied when Settings closes, so the sheet isn't torn down mid-choice by the UI rebuilding in the new language.
     @State private var language = Lang.selected
     @State private var showTutorial = false
@@ -73,7 +71,6 @@ struct SettingsView: View {
         .onDisappear { if language != Lang.selected { Lang.apply(language) } }
         .task(id: model.revision) {
             counts = model.store.counts()
-            airportCount = Importer(store: model.store).airportCount()
         }
         .fileImporter(isPresented: Binding(get: { importKind != nil }, set: { if !$0 { importKind = nil } }),
                       allowedContentTypes: importKind == .gpx ? [UTType(filenameExtension: "gpx") ?? .xml, .xml] : [.commaSeparatedText, .plainText]) { result in
@@ -190,18 +187,10 @@ struct SettingsView: View {
             Button { importKind = .trips } label: { Label("Import past trips (CSV)", systemImage: "tablecells") }
             Button { importKind = .flights } label: { Label("Import flights (CSV)", systemImage: "airplane") }
             Button { importKind = .gpx } label: { Label("Import GPX track", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
-            if airportCount > 0 {
-                LabeledContent("Airport list", value: L("%lld airports", airportCount))
-            } else {
-                Button { confirmAirports = true } label: { Label("Download airport list (OurAirports)", systemImage: "arrow.down.circle") }
-            }
         } header: { Text("Import").toonSectionText() } footer: {
             Text("Trips CSV: date,start_time,end_time,origin,destination,mode,distance_km,purpose,notes. Flights CSV: date,origin,destination,airline,flight_number,… Formats are in docs/import-formats.md.")
                 .toonSectionText()
         }
-        .confirmationDialog("Download ~12 MB public-domain airport list from ourairports.com?", isPresented: $confirmAirports, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-            Button("Download") { downloadAirports() }
-        } message: { Text("Only the list is downloaded; nothing about you is sent.") }
     }
 
     private var maintenanceSection: some View {
@@ -316,19 +305,6 @@ struct SettingsView: View {
             }
         } catch {
             model.errorMessage = L("Import failed: %@", "\(error)")
-        }
-    }
-
-    private func downloadAirports() {
-        Task {
-            do {
-                let (data, _) = try await URLSession.shared.data(from: Importer.ourAirportsURL)
-                let n = try Importer(store: model.store).importAirports(csv: String(decoding: data, as: UTF8.self))
-                airportCount = n
-                message = L("Loaded %lld airports.", n)
-            } catch {
-                model.errorMessage = L("Download failed: %@", error.localizedDescription)
-            }
         }
     }
 }
