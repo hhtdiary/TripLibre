@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zyang91/TripLibre/actions/workflows/ci.yml"><img src="https://github.com/zyang91/TripLibre/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/hhtdiary/TripLibre/actions/workflows/ci.yml"><img src="https://github.com/hhtdiary/TripLibre/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/iOS-17%2B-0f1f3a?logo=apple&logoColor=white" alt="iOS 17+">
   <img src="https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white" alt="Swift / SwiftUI">
   <img src="https://img.shields.io/badge/data-local--first-5ac8a0" alt="Local-first data">

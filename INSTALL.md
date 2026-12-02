@@ -38,7 +38,7 @@ Reinstall on a fixed day each week (e.g. Sunday) instead of waiting for it to ex
 
 1. Install Xcode (App Store) and open it once to accept the license.
 2. Install XcodeGen: `brew install xcodegen`
-3. Get the code: `git clone git@github.com:zyang91/TripLibre.git`, then `cd TripLibre`
+3. Get the code: `git clone git@github.com:hhtdiary/TripLibre.git`, then `cd TripLibre`
 4. Xcode › Settings › **Accounts** › `+` › sign in with your Apple ID.
 5. `DEVELOPMENT_TEAM` in `project.yml` is the current Apple ID's Team ID (`8HRS3Q2SF3`). If you use a different Apple ID,
    change it to the new one, then run `make project`.

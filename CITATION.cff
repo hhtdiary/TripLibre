@@ -27,7 +27,7 @@ version: 2.1.0
 date-released: 2026-10-24
 doi: 10.5281/zenodo.23307589
 license: Apache-2.0
-repository-code: "https://github.com/zyang91/TripLibre"
+repository-code: "https://github.com/hhtdiary/TripLibre"
 url: "https://triplibre.hhtdiary.org/"
 keywords:
   - household travel survey

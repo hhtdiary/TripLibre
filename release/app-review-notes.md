@@ -22,7 +22,7 @@ The app's core feature is an automatic diary of the user's trips, like a travel 
 DATA AND NETWORK
 Location data never goes to the developer, who runs no server. The only network use is Apple Maps tiles, optional address lookup with Apple's CLGeocoder (off by default), and an on-request download of a public airport list. Exports are only shared when the user picks a destination in the share sheet.
 
-The app is open source (Apache 2.0): https://github.com/zyang91/TripLibre
+The app is open source (Apache 2.0): https://github.com/hhtdiary/TripLibre
 ```
 
 ## Before submitting
