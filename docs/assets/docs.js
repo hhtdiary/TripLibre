@@ -36,7 +36,7 @@ const NAV = [
   { group: 'TripLibre', items: [
     { href: '', title: 'Product overview', ext: true },
     { href: 'story/', title: 'Project story', ext: true },
-    { href: 'https://github.com/zyang91/TripLibre', title: 'GitHub', ext: true },
+    { href: 'https://github.com/hhtdiary/TripLibre', title: 'GitHub', ext: true },
   ] },
   { group: 'HHT Diary', items: [
     { href: ORG, title: 'Home', ext: true },
@@ -45,7 +45,7 @@ const NAV = [
   ] },
 ];
 
-const REPO = 'https://github.com/zyang91/TripLibre';
+const REPO = 'https://github.com/hhtdiary/TripLibre';
 
 const ICONS = {
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',

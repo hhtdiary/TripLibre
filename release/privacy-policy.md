@@ -70,10 +70,10 @@ choose to give an export to a study, that study's own consent and privacy terms 
 ## Changes
 
 If anything about data handling changes, this page will be updated before the release that changes it, with a new
-effective date. The source code is public at <https://github.com/zyang91/TripLibre>, so every statement here can be
+effective date. The source code is public at <https://github.com/hhtdiary/TripLibre>, so every statement here can be
 checked.
 
 ## Contact
 
-Questions or privacy concerns: open an issue at <https://github.com/zyang91/TripLibre/issues> (don't attach exports
+Questions or privacy concerns: open an issue at <https://github.com/hhtdiary/TripLibre/issues> (don't attach exports
 or GPS logs), or email **[contact address — fill in before publishing]**.

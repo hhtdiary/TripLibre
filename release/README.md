@@ -1,6 +1,6 @@
 # TripLibre App Store release kit
 
-Materials for the first App Store submission of TripLibre ([#41](https://github.com/zyang91/TripLibre/issues/41),
+Materials for the first App Store submission of TripLibre ([#41](https://github.com/hhtdiary/TripLibre/issues/41),
 target **2026-11-02**). Everything to paste into App Store Connect is in this folder.
 
 | File | Paste into / use for |
@@ -42,8 +42,7 @@ Things found while preparing this kit. None of them are fixed in this folder.
 5. **Publish the privacy policy** at a stable URL (suggested `https://triplibre.hhtdiary.org/privacy/`), or point
    App Store Connect at the existing docs page `https://triplibre.hhtdiary.org/docs/privacy.html` after updating its
    "App Store privacy details" box.
-6. **`SECURITY.md` is still GitHub's template** (it lists versions 4.0–5.1 that don't exist). Replace it with a real
-   contact before linking it from the listing.
+6. ~~`SECURITY.md` is still GitHub's template.~~ **Done:** real policy with private vulnerability reporting (#129).
 7. ~~Location permission strings make an absolute claim.~~ **Done:** reworded in `project.yml` (website unchanged).
 8. **"Always" permission.** The app asks for When In Use first and then explains how to upgrade to Always, which is what
    guideline 5.1.5 expects. Keep it that way; don't gate the app on Always.

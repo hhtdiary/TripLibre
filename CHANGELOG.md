@@ -2,11 +2,14 @@
 
 All released versions of TripLibre (called HHT before the rename in #77). Each GitHub release is archived on Zenodo under the concept DOI
 [10.5281/zenodo.23307589](https://doi.org/10.5281/zenodo.23307589), which always resolves to the latest version.
-Full notes for each release are on [GitHub Releases](https://github.com/zyang91/TripLibre/releases); this file is the
+Full notes for each release are on [GitHub Releases](https://github.com/hhtdiary/TripLibre/releases); this file is the
 single summary, so release notes aren't kept anywhere else in the repository.
 
 ## Unreleased
 
+- **Real security policy** (#129): `SECURITY.md` replaces GitHub's template with what to report, how to report it
+  privately (GitHub's private vulnerability reporting) and response times. Repository links now point to
+  `hhtdiary/TripLibre` instead of relying on the redirect from the old `zyang91/TripLibre` address.
 - **Daily backups are private and can be turned off** (#125): the daily database snapshot (last 7 kept) now goes
   to a folder inside the app that the Files app can't browse and that is left out of iCloud/computer backups (which
   already include the live database). Settings › Data has a **Daily backup** switch (on by default, as before),
