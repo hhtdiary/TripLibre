@@ -25,13 +25,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - language: actions
-            build-mode: none
-          - language: python
-            build-mode: none
-          - language: swift
-            build-mode: manual
+        # Swift needs a full macOS xcodebuild, so it's skipped on PRs and
+        # only runs on pushes to main, the weekly schedule and manual runs.
+        language: ${{ github.event_name == 'pull_request' && fromJSON('["actions","python"]') || fromJSON('["actions","python","swift"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: maxim-lobanov/setup-xcode@v1
@@ -41,7 +37,7 @@ jobs:
       - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
+          build-mode: ${{ matrix.language == 'swift' && 'manual' || 'none' }}
       # Autobuild uses `-target HHT`, which can't resolve the local HHTCore
       # package ("no such module 'HHTCore'"). Building the scheme does.
       - name: Build (swift)
