@@ -22,7 +22,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/zyang91/TripLibre",
+      "identifier": "https://github.com/hhtdiary/TripLibre",
       "relation": "isSupplementTo",
       "resource_type": "software"
     },

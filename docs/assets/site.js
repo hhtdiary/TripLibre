@@ -4,7 +4,7 @@
 
 const ROOT = new URL('..', document.currentScript.src).href;
 const ORG = 'https://hhtdiary.org/';
-const REPO = 'https://github.com/zyang91/TripLibre';
+const REPO = 'https://github.com/hhtdiary/TripLibre';
 const DOI = 'https://doi.org/10.5281/zenodo.23307589';
 
 const BRAND = {

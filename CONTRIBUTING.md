@@ -20,6 +20,6 @@ Thanks for helping. The full guide is on the docs site: **<https://triplibre.hht
 6. **Docs** are plain HTML in `docs/` (no Markdown build); label anything not built yet as
    Planned or Exploratory, and check field names against the code.
 
-Use the [issue templates](https://github.com/zyang91/TripLibre/issues/new/choose) for bugs and feature requests, and
+Use the [issue templates](https://github.com/hhtdiary/TripLibre/issues/new/choose) for bugs and feature requests, and
 [SECURITY.md](SECURITY.md) for security problems. Everyone is expected to follow the
 [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are accepted under the [Apache License 2.0](LICENSE).
