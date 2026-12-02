@@ -314,34 +314,75 @@ final class AppModel: ObservableObject {
 
     // MARK: - Backups
 
-    /// Daily SQLite snapshot into Documents/Backups (keeps the last 7). Never deletes anything else.
+    /// UserDefaults key of the Settings › Data "Daily backup" switch (issue #125). Missing means on, as before.
+    static let autoBackupKey = "autoBackup"
+    static var autoBackupEnabled: Bool { UserDefaults.standard.object(forKey: autoBackupKey) as? Bool ?? true }
+
+    /// Where the daily snapshots go (issue #125): inside the app, so the Files app can't browse them, and left out of
+    /// the iPhone's iCloud/computer backup, which already holds the live database. Copied to Files only on request.
+    static var dailySnapshotsDirectory: URL {
+        var url = supportDirectory.appendingPathComponent("Snapshots", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? url.setResourceValues(values)
+        return url
+    }
+
+    /// Daily SQLite snapshot into the app's private Snapshots folder (keeps the last 7), unless switched off.
     func autoBackupIfDue() {
-        guard !Self.isUITest else { return }
+        guard !Self.isUITest, Self.autoBackupEnabled else { return }
         let key = "lastAutoBackup"
         let last = UserDefaults.standard.object(forKey: key) as? Date ?? .distantPast
         guard Date().timeIntervalSince(last) > 86_400, store.pointCount() > 0 else { return }
         do {
-            try backupNow()
+            try snapshot(into: Self.dailySnapshotsDirectory)
             UserDefaults.standard.set(Date(), forKey: key)
         } catch {
             NSLog("HHT: backup failed \(error)")
         }
     }
 
+    /// Settings › Back up database now: a snapshot in Files › TripLibre › Backups (keeps the last 7 there).
     @discardableResult
-    func backupNow() throws -> URL {
-        let dir = Self.backupsDirectory
+    func backupNow() throws -> URL { try snapshot(into: Self.backupsDirectory) }
+
+    /// Write a snapshot named by the current time into `dir`, then keep only its newest 7. Never deletes anything else.
+    private func snapshot(into dir: URL) throws -> URL {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")   // a file name: ASCII digits whatever the app language
         f.dateFormat = "yyyyMMdd-HHmmss"
         let url = dir.appendingPathComponent("travel-\(f.string(from: Date())).sqlite")
         try store.backup(to: url)
-        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
-        let snapshots = files.filter { $0.lastPathComponent.hasPrefix("travel-") && $0.pathExtension == "sqlite" }
-            .sorted { $0.lastPathComponent > $1.lastPathComponent }
-        for old in snapshots.dropFirst(7) { try? FileManager.default.removeItem(at: old) }
+        for old in Self.snapshots(in: dir).dropFirst(7) { try? FileManager.default.removeItem(at: old) }
         return url
+    }
+
+    /// The database snapshots in `dir` (named by `snapshot(into:)`), newest first.
+    static func snapshots(in dir: URL) -> [URL] {
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        return files.filter { $0.lastPathComponent.hasPrefix("travel-") && $0.pathExtension == "sqlite" }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }
+    }
+
+    static var dailySnapshots: [URL] { snapshots(in: dailySnapshotsDirectory) }
+    /// Snapshots in Files › TripLibre › Backups: made by Back up database now, copied there, or daily ones from earlier versions.
+    static var filesBackups: [URL] { snapshots(in: backupsDirectory) }
+
+    /// Copy the daily snapshots to Files › TripLibre › Backups, so they can be opened or restored by hand.
+    func copyDailySnapshotsToFiles() throws {
+        let dir = Self.backupsDirectory
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for src in Self.dailySnapshots {
+            let dst = dir.appendingPathComponent(src.lastPathComponent)
+            if !FileManager.default.fileExists(atPath: dst.path) { try FileManager.default.copyItem(at: src, to: dst) }
+        }
+    }
+
+    /// Delete every snapshot, daily and in Files (issue #125). Leaves anything else the user put in the Files folder.
+    func deleteBackups() throws {
+        for url in Self.dailySnapshots + Self.filesBackups { try FileManager.default.removeItem(at: url) }
     }
 }
 
