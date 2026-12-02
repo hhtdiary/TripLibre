@@ -14,6 +14,7 @@ struct SettingsView: View {
     @AppStorage("units") private var units = ""
     @AppStorage("agentEnabled") private var agentEnabled = false
     @AppStorage("placeRecallRadius") private var recallRadius = PlaceRecall.defaultRadius
+    @AppStorage(AppModel.autoBackupKey) private var autoBackup = true
 
     @State private var counts: [String: Int] = [:]
     @State private var exportRange = 0          // 0 all, 1 last 30 days
@@ -25,6 +26,9 @@ struct SettingsView: View {
     @State private var message: String?
     @State private var confirmErase = false
     @State private var confirmErase2 = false
+    @State private var confirmDeleteBackups = false
+    @State private var dailySnapshotCount = 0
+    @State private var filesBackupCount = 0
     /// Applied when Settings closes, so the sheet isn't torn down mid-choice by the UI rebuilding in the new language.
     @State private var language = Lang.selected
     @State private var showTutorial = false
@@ -197,8 +201,25 @@ struct SettingsView: View {
             Button("Rebuild everything from raw data") {
                 Task { await model.reprocess(from: .distantPast, to: Date()); message = rebuildMessage }
             }
+            Toggle("Daily backup", isOn: $autoBackup)
             Button("Back up database now") {
                 do { let u = try model.backupNow(); message = L("Saved %@ in Files › TripLibre › Backups", u.lastPathComponent) } catch { message = "\(error)" }
+                countBackups()
+            }
+            if dailySnapshotCount > 0 {
+                Button("Copy daily snapshots to Files") {
+                    do { try model.copyDailySnapshotsToFiles(); message = L("Copied to Files › TripLibre › Backups") } catch { message = "\(error)" }
+                    countBackups()
+                }
+            }
+            if dailySnapshotCount + filesBackupCount > 0 {
+                Button("Delete backups…", role: .destructive) { confirmDeleteBackups = true }
+                .confirmationDialog("Delete all backups?", isPresented: $confirmDeleteBackups, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
+                    Button("Delete backups", role: .destructive) {
+                        do { try model.deleteBackups(); message = L("Backups deleted") } catch { message = "\(error)" }
+                        countBackups()
+                    }
+                } message: { Text("Every database snapshot, the daily ones kept inside the app and those in Files › TripLibre › Backups, will be permanently deleted. Your history in the app is not touched.") }
             }
             #if targetEnvironment(simulator)
             Button("Load demo data (simulator only)") {
@@ -208,16 +229,22 @@ struct SettingsView: View {
             #endif
             Button("Erase all data…", role: .destructive) { confirmErase = true }
         } header: { Text("Data").toonSectionText() } footer: {
-            Text("Rebuilding re-runs detection on raw points; anything you corrected, confirmed, deleted or created stays as it is. A database snapshot is also saved daily (last 7 kept).")
+            Text("Rebuilding re-runs detection on raw points; anything you corrected, confirmed, deleted or created stays as it is. With daily backup on, a database snapshot is kept inside the app each day (last 7), out of reach of the Files app, in case an update or a mistake damages your history. Back up database now and Copy daily snapshots to Files put copies in Files › TripLibre › Backups, where anyone who can open Files on this iPhone can read them.")
                 .toonSectionText()
         }
+        .onAppear { countBackups() }
         .confirmationDialog("Erase everything?", isPresented: $confirmErase, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
             Button("Erase all location history", role: .destructive) { confirmErase2 = true }
-        } message: { Text("Raw points, visits, trips, places, flights and edits will be permanently deleted from this iPhone. Backups in Files are not touched.") }
+        } message: { Text("Raw points, visits, trips, places, flights and edits will be permanently deleted from this iPhone. Backups are not touched; remove them with Delete backups.") }
         .alert("Really erase?", isPresented: $confirmErase2) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
             Button("Erase", role: .destructive) { model.perform { try model.store.eraseAll() } }
             Button("Cancel", role: .cancel) {}
         }
+    }
+
+    private func countBackups() {
+        dailySnapshotCount = AppModel.dailySnapshots.count
+        filesBackupCount = AppModel.filesBackups.count
     }
 
     private var aboutSection: some View {

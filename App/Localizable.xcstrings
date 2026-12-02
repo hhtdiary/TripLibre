@@ -30052,67 +30052,67 @@
         }
       }
     },
-    "Raw points, visits, trips, places, flights and edits will be permanently deleted from this iPhone. Backups in Files are not touched." : {
+    "Raw points, visits, trips, places, flights and edits will be permanently deleted from this iPhone. Backups are not touched; remove them with Delete backups." : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ستُحذف النقاط الخام والزيارات والرحلات والأماكن والرحلات الجوية والتعديلات نهائيًا من هذا الـ iPhone. لا تتأثر النسخ الاحتياطية في الملفات."
+            "value" : "ستُحذف النقاط الخام والزيارات والرحلات والأماكن والرحلات الجوية والتعديلات نهائيًا من هذا الـ iPhone. لا تتأثر النسخ الاحتياطية؛ احذفها عبر «احذف النسخ الاحتياطية…»."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rohpunkte, Aufenthalte, Fahrten, Orte, Flüge und Änderungen werden endgültig von diesem iPhone gelöscht. Sicherungen in Dateien bleiben unberührt."
+            "value" : "Rohpunkte, Aufenthalte, Fahrten, Orte, Flüge und Änderungen werden endgültig von diesem iPhone gelöscht. Sicherungen bleiben unberührt; lösche sie mit „Sicherungen löschen …“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los puntos sin procesar, visitas, viajes, lugares, vuelos y ediciones se borrarán para siempre de este iPhone. Las copias en Archivos no se tocan."
+            "value" : "Los puntos sin procesar, visitas, viajes, lugares, vuelos y ediciones se borrarán para siempre de este iPhone. Las copias no se tocan; bórralas con «Eliminar copias…»."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les points bruts, visites, trajets, lieux, vols et modifications seront définitivement supprimés de cet iPhone. Les sauvegardes dans Fichiers ne sont pas touchées."
+            "value" : "Les points bruts, visites, trajets, lieux, vols et modifications seront définitivement supprimés de cet iPhone. Les sauvegardes ne sont pas touchées ; supprimez-les avec « Supprimer les sauvegardes… »."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "生のポイント、滞在、移動、場所、フライト、編集内容がこの iPhone から完全に削除されます。“ファイル” 内のバックアップには影響しません。"
+            "value" : "生のポイント、滞在、移動、場所、フライト、編集内容がこの iPhone から完全に削除されます。バックアップには影響しません。削除するには「バックアップを削除…」を使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "원시 지점, 방문, 이동, 장소, 항공편, 편집 내용이 이 iPhone에서 영구적으로 삭제됩니다. 파일 앱의 백업은 그대로 남아요."
+            "value" : "원시 지점, 방문, 이동, 장소, 항공편, 편집 내용이 이 iPhone에서 영구적으로 삭제됩니다. 백업은 그대로 남아요. 지우려면 '백업 삭제…'를 사용하세요."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pontos brutos, visitas, viagens, lugares, voos e edições serão apagados para sempre deste iPhone. Os backups em Arquivos não são afetados."
+            "value" : "Pontos brutos, visitas, viagens, lugares, voos e edições serão apagados para sempre deste iPhone. Os backups não são afetados; apague-os com \"Apagar backups…\"."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Исходные точки, визиты, поездки, места, перелёты и правки будут безвозвратно удалены с этого iPhone. Резервные копии в «Файлах» не затрагиваются."
+            "value" : "Исходные точки, визиты, поездки, места, перелёты и правки будут безвозвратно удалены с этого iPhone. Резервные копии не затрагиваются; удалите их кнопкой «Удалить резервные копии…»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "原始点、停留、行程、地点、航班和编辑都将从这台 iPhone 上永久删除。“文件”中的备份不受影响。"
+            "value" : "原始点、停留、行程、地点、航班和编辑都将从这台 iPhone 上永久删除。备份不受影响；可用“删除备份…”将其删除。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "原始點、停留、行程、地點、航班和編輯都將從這台 iPhone 上永久刪除。「檔案」中的備份不受影響。"
+            "value" : "原始點、停留、行程、地點、航班和編輯都將從這台 iPhone 上永久刪除。備份不受影響；可用「刪除備份…」將其刪除。"
           }
         }
       }
@@ -30377,67 +30377,587 @@
         }
       }
     },
-    "Rebuilding re-runs detection on raw points; anything you corrected, confirmed, deleted or created stays as it is. A database snapshot is also saved daily (last 7 kept)." : {
+    "Daily backup" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تعيد إعادة البناء تشغيل الاكتشاف على النقاط الخام؛ ويبقى كل ما صحّحته أو أكّدته أو حذفته أو أنشأته كما هو. تُحفظ أيضًا نسخة يومية من قاعدة البيانات (يُحتفظ بآخر 7)."
+            "value" : "نسخ احتياطي يومي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beim Neuaufbau läuft die Erkennung erneut über die Rohpunkte; alles, was du korrigiert, bestätigt, gelöscht oder angelegt hast, bleibt erhalten. Täglich wird außerdem ein Datenbank-Snapshot gesichert (die letzten 7 bleiben)."
+            "value" : "Tägliche Sicherung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reconstruir vuelve a ejecutar la detección sobre los puntos sin procesar; todo lo que corregiste, confirmaste, eliminaste o creaste se queda igual. También se guarda una copia diaria de la base de datos (se conservan las 7 últimas)."
+            "value" : "Copia diaria"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La reconstruction relance la détection sur les points bruts ; tout ce que vous avez corrigé, confirmé, supprimé ou créé reste tel quel. Un instantané de la base est aussi enregistré chaque jour (les 7 derniers sont gardés)."
+            "value" : "Sauvegarde quotidienne"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "再構築では生のポイントに対して検出をやり直します。修正・確認・削除・作成したものはそのまま残ります。データベースのスナップショットも毎日保存されます（直近 7 件を保持）。"
+            "value" : "毎日バックアップ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다시 만들기는 원시 지점에 감지를 다시 실행합니다. 내가 고치거나, 확인하거나, 삭제하거나, 만든 것은 그대로 유지돼요. 데이터베이스 스냅숏도 매일 저장됩니다(최근 7개 보관)."
+            "value" : "매일 백업"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reconstruir roda a detecção de novo nos pontos brutos; tudo o que você corrigiu, confirmou, apagou ou criou continua como está. Um instantâneo do banco de dados também é salvo diariamente (os 7 últimos são mantidos)."
+            "value" : "Backup diário"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пересборка заново запускает распознавание по исходным точкам; всё, что вы исправили, подтвердили, удалили или создали, остаётся как есть. Снимок базы также сохраняется ежедневно (хранятся последние 7)."
+            "value" : "Ежедневная резервная копия"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重建会在原始点上重新运行识别；你修正、确认、删除或创建的内容都会保持不变。每天还会保存一份数据库快照（保留最近 7 份）。"
+            "value" : "每日备份"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重建會在原始點上重新執行辨識；你修正、確認、刪除或建立的內容都會保持不變。每天也會儲存一份資料庫快照（保留最近 7 份）。"
+            "value" : "每日備份"
+          }
+        }
+      }
+    },
+    "Delete backups…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احذف النسخ الاحتياطية…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherungen löschen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar copias…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer les sauvegardes…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップを削除…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업 삭제…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar backups…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить резервные копии…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除备份…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除備份…"
+          }
+        }
+      }
+    },
+    "Delete backups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احذف النسخ الاحتياطية"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherungen löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar copias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer les sauvegardes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップを削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업 삭제"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar backups"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить резервные копии"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除備份"
+          }
+        }
+      }
+    },
+    "Delete all backups?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أتريد حذف كل النسخ الاحتياطية؟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Sicherungen löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar todas las copias?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer toutes les sauvegardes ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのバックアップを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 백업을 삭제할까요?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar todos os backups?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить все резервные копии?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除所有备份？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除所有備份？"
+          }
+        }
+      }
+    },
+    "Backups deleted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُذفت النسخ الاحتياطية"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherungen gelöscht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias eliminadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegardes supprimées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップを削除しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업을 삭제했어요"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups apagados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервные копии удалены"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已刪除備份"
+          }
+        }
+      }
+    },
+    "Every database snapshot, the daily ones kept inside the app and those in Files › TripLibre › Backups, will be permanently deleted. Your history in the app is not touched." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستُحذف كل لقطات قاعدة البيانات نهائيًا، اليومية المحفوظة داخل التطبيق وتلك الموجودة في الملفات › TripLibre › Backups. لن يُمس سجلك في التطبيق."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Datenbank-Snapshots – die täglichen in der App und die in Dateien › TripLibre › Backups – werden endgültig gelöscht. Dein Verlauf in der App bleibt unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminarán para siempre todas las copias de la base de datos, las diarias guardadas dentro de la app y las de Archivos › TripLibre › Backups. Tu historial en la app no se toca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les instantanés de la base, les quotidiens conservés dans l’app et ceux de Fichiers › TripLibre › Backups, seront supprimés définitivement. Votre historique dans l’app n’est pas touché."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ内に保存された毎日のスナップショットと ファイル › TripLibre › Backups にあるものを含め、データベースのスナップショットがすべて完全に削除されます。アプリ内の履歴はそのままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 안에 보관된 매일 스냅숏과 파일 › TripLibre › Backups에 있는 것까지 모든 데이터베이스 스냅숏이 영구적으로 삭제됩니다. 앱 안의 기록은 그대로예요."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os instantâneos do banco de dados, os diários guardados dentro do app e os de Arquivos › TripLibre › Backups, serão apagados permanentemente. Seu histórico no app não é alterado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все снимки базы — ежедневные внутри приложения и те, что в «Файлы › TripLibre › Backups», — будут удалены безвозвратно. История в приложении не изменится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有数据库快照（App 内部的每日快照，以及“文件 › TripLibre › Backups”中的快照）都将被永久删除。App 中的记录不受影响。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有資料庫快照（App 內部的每日快照，以及「檔案 › TripLibre › Backups」中的快照）都將被永久刪除。App 中的紀錄不受影響。"
+          }
+        }
+      }
+    },
+    "Copy daily snapshots to Files" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انسخ اللقطات اليومية إلى الملفات"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tägliche Snapshots in Dateien kopieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar instantáneas diarias a Archivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier les instantanés quotidiens dans Fichiers"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日のスナップショットをファイルにコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매일 스냅숏을 파일로 복사"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar instantâneos diários para Arquivos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать ежедневные снимки в Файлы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将每日快照复制到文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將每日快照拷貝到檔案"
+          }
+        }
+      }
+    },
+    "Copied to Files › TripLibre › Backups" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نُسخت إلى الملفات › TripLibre › Backups"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Dateien › TripLibre › Backups kopiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiadas en Archivos › TripLibre › Backups"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiés dans Fichiers › TripLibre › Backups"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル › TripLibre › Backups にコピーしました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 › TripLibre › Backups에 복사했어요"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiados para Arquivos › TripLibre › Backups"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано в «Файлы › TripLibre › Backups»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制到“文件 › TripLibre › Backups”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷貝到「檔案 › TripLibre › Backups」"
+          }
+        }
+      }
+    },
+    "Rebuilding re-runs detection on raw points; anything you corrected, confirmed, deleted or created stays as it is. With daily backup on, a database snapshot is kept inside the app each day (last 7), out of reach of the Files app, in case an update or a mistake damages your history. Back up database now and Copy daily snapshots to Files put copies in Files › TripLibre › Backups, where anyone who can open Files on this iPhone can read them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعيد إعادة البناء تشغيل الاكتشاف على النقاط الخام؛ ويبقى كل ما صحّحته أو أكّدته أو حذفته أو أنشأته كما هو. عند تشغيل النسخ الاحتياطي اليومي، تُحفظ كل يوم نسخة من قاعدة البيانات داخل التطبيق (آخر 7)، بعيدًا عن تطبيق الملفات، تحسّبًا لأن يُتلف تحديثٌ أو خطأٌ سجلك. يضع «انسخ قاعدة البيانات احتياطيًا الآن» و«انسخ اللقطات اليومية إلى الملفات» نسخًا في الملفات › TripLibre › Backups، حيث يمكن لأي شخص يستطيع فتح الملفات على هذا iPhone قراءتها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Neuaufbau läuft die Erkennung erneut über die Rohpunkte; alles, was du korrigiert, bestätigt, gelöscht oder angelegt hast, bleibt erhalten. Ist die tägliche Sicherung an, wird jeden Tag ein Datenbank-Snapshot in der App aufbewahrt (die letzten 7), außer Reichweite der Dateien-App – falls ein Update oder ein Versehen deinen Verlauf beschädigt. „Datenbank jetzt sichern“ und „Tägliche Snapshots in Dateien kopieren“ legen Kopien in Dateien › TripLibre › Backups ab, wo jeder sie lesen kann, der auf diesem iPhone die Dateien-App öffnen kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconstruir vuelve a ejecutar la detección sobre los puntos sin procesar; todo lo que corregiste, confirmaste, eliminaste o creaste se queda igual. Con la copia diaria activada, cada día se guarda una copia de la base de datos dentro de la app (las 7 últimas), fuera del alcance de Archivos, por si una actualización o un error daña tu historial. «Hacer copia de la base de datos ahora» y «Copiar instantáneas diarias a Archivos» dejan copias en Archivos › TripLibre › Backups, donde puede leerlas cualquiera que abra Archivos en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconstruction relance la détection sur les points bruts ; tout ce que vous avez corrigé, confirmé, supprimé ou créé reste tel quel. Avec la sauvegarde quotidienne activée, un instantané de la base est conservé chaque jour dans l’app (les 7 derniers), hors de portée de l’app Fichiers, au cas où une mise à jour ou une erreur abîmerait votre historique. « Sauvegarder la base maintenant » et « Copier les instantanés quotidiens dans Fichiers » placent des copies dans Fichiers › TripLibre › Backups, lisibles par quiconque peut ouvrir Fichiers sur cet iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再構築では生のポイントに対して検出をやり直します。修正・確認・削除・作成したものはそのまま残ります。毎日バックアップがオンのときは、アップデートや操作ミスで履歴が壊れた場合に備えて、データベースのスナップショットを毎日アプリ内に保存します（直近 7 件）。“ファイル” App からは見えません。「今すぐデータベースをバックアップ」と「毎日のスナップショットをファイルにコピー」は ファイル › TripLibre › Backups にコピーを置きます。そこにあるコピーは、この iPhone で “ファイル” を開ける人なら誰でも読めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 만들기는 원시 지점에 감지를 다시 실행합니다. 내가 고치거나, 확인하거나, 삭제하거나, 만든 것은 그대로 유지돼요. 매일 백업이 켜져 있으면 업데이트나 실수로 기록이 손상될 때를 대비해 데이터베이스 스냅숏을 매일 앱 안에 보관합니다(최근 7개). 파일 앱에서는 보이지 않아요. '지금 데이터베이스 백업'과 '매일 스냅숏을 파일로 복사'는 파일 › TripLibre › Backups에 사본을 두며, 이 iPhone에서 파일 앱을 열 수 있는 사람은 누구나 읽을 수 있어요."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconstruir roda a detecção de novo nos pontos brutos; tudo o que você corrigiu, confirmou, apagou ou criou continua como está. Com o backup diário ativado, um instantâneo do banco de dados é guardado todo dia dentro do app (os 7 últimos), fora do alcance do app Arquivos, caso uma atualização ou um engano danifique seu histórico. \"Fazer backup do banco de dados agora\" e \"Copiar instantâneos diários para Arquivos\" colocam cópias em Arquivos › TripLibre › Backups, onde qualquer pessoa que abra Arquivos neste iPhone pode lê-las."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пересборка заново запускает распознавание по исходным точкам; всё, что вы исправили, подтвердили, удалили или создали, остаётся как есть. Если ежедневная резервная копия включена, каждый день снимок базы хранится внутри приложения (последние 7), вне доступа приложения «Файлы» — на случай, если обновление или ошибка повредит историю. «Создать резервную копию базы сейчас» и «Скопировать ежедневные снимки в Файлы» кладут копии в «Файлы › TripLibre › Backups», где их может прочитать любой, кто откроет «Файлы» на этом iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重建会在原始点上重新运行识别；你修正、确认、删除或创建的内容都会保持不变。开启每日备份后，每天会在 App 内部保留一份数据库快照（最近 7 份），“文件”App 看不到，以防更新或误操作损坏你的记录。“立即备份数据库”和“将每日快照复制到文件”会把副本放到“文件 › TripLibre › Backups”，任何能在这台 iPhone 上打开“文件”的人都能读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重建會在原始點上重新執行辨識；你修正、確認、刪除或建立的內容都會保持不變。開啟每日備份後，每天會在 App 內部保留一份資料庫快照（最近 7 份），「檔案」App 看不到，以防更新或誤操作損壞你的紀錄。「立即備份資料庫」和「將每日快照拷貝到檔案」會把副本放到「檔案 › TripLibre › Backups」，任何能在這支 iPhone 上開啟「檔案」的人都能讀取。"
           }
         }
       }

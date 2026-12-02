@@ -14,6 +14,12 @@ single summary, so release notes aren't kept anywhere else in the repository.
 - **Real security policy** (#129): `SECURITY.md` replaces GitHub's template with what to report, how to report it
   privately (GitHub's private vulnerability reporting) and response times. Repository links now point to
   `hhtdiary/TripLibre` instead of relying on the redirect from the old `zyang91/TripLibre` address.
+- **Daily backups are private and can be turned off** (#125): the daily database snapshot (last 7 kept) now goes
+  to a folder inside the app that the Files app can't browse and that is left out of iCloud/computer backups (which
+  already include the live database). Settings › Data has a **Daily backup** switch (on by default, as before),
+  **Copy daily snapshots to Files** to get them out when needed, and **Delete backups…**, which removes the daily
+  snapshots and those in Files › TripLibre › Backups. **Back up database now** still saves to Files, switch or not.
+  Daily snapshots made by earlier versions stay in Files until deleted.
 - **Post / Mailing service place category**: a new place category (code `postal`) for post offices and mailing or
   shipping services, listed under Health & services with an envelope icon and translated in every app language. Search
   finds it by post office, mail, USPS, UPS, FedEx, DHL, parcel or courier ("post office" no longer matches Government /
