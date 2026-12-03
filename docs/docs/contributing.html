@@ -122,13 +122,34 @@ Japanese and Korean. Strings live in <code>App/Localizable.xcstrings</code>, key
   <li>Run <code>npm run lint</code> and <code>npm run a11y</code>. A Vercel preview is posted on every pull request that touches <code>docs/</code>.</li>
 </ul>
 
+<h2 id="real-device-testing">Real-device testing</h2>
+<p>Every change to the app's behaviour must be tested on a <b>physical iOS device</b> before you open a pull request.
+Simulator runs, automated tests and AI-assisted code review are not enough on their own: background location, motion and
+battery behave differently on a real phone. <code>make phone</code> builds and installs the app on a USB-connected iPhone.
+Documentation-only changes are exempt.</p>
+<p>In the pull request (the template asks for this), include:</p>
+<ul>
+  <li>Device model and iOS version.</li>
+  <li>Features and scenarios tested.</li>
+  <li>How long you tested, where it matters.</li>
+  <li>Known limitations or unresolved issues.</li>
+</ul>
+<p>Changes to background location tracking, trip detection, data storage, permissions or battery use should be validated
+under the real-world conditions they affect, for example a day of normal travel rather than a short walk.</p>
+<p>AI-assisted development is welcome, but you are responsible for understanding, reviewing and validating the code you
+submit. TripLibre is used by the public and every App Store release goes through Apple's review, so untested changes
+cannot be merged.</p>
+
 <h2>Before opening a pull request</h2>
 <ol class="steps">
   <li><b>Run the checks CI runs</b>
 <pre data-lang="bash"><code>make ci</code></pre></li>
   <li><b>Regenerate the project</b> if you touched <code>project.yml</code>: <code>make project</code>, and commit <code>HHT.xcodeproj</code>. CI fails if they differ.</li>
   <li><b>Update docs</b>: the markdown specs in <code>docs/*.md</code> and these pages if behaviour changed.</li>
-  <li><b>Open the PR</b> against <code>main</code> with a short description of what changed and why.</li>
+  <li><b>Test on a real device</b> if the change affects the app, and note the device, iOS version, scenarios and
+    duration. See <a href="#real-device-testing">Real-device testing</a>.</li>
+  <li><b>Open the PR</b> against <code>main</code> with a short description of what changed and why, and fill in the
+    template's testing section and checklist.</li>
 </ol>
 
 <h2>Releases</h2>

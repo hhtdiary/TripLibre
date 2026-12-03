@@ -24,22 +24,22 @@ Use the [issue templates](https://github.com/hhtdiary/TripLibre/issues/new/choos
 [SECURITY.md](SECURITY.md) for security problems. Everyone is expected to follow the
 [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are accepted under the [Apache License 2.0](LICENSE).
 
-## Additional Requirement
-### Real-Device Testing Requirement
+## Real-device testing
 
-All contributions that modify the app's functionality must be tested on a physical iOS device before submitting a pull request. Simulator testing, automated tests, and AI-assisted code reviews alone are not sufficient.
+Every change to the app's behaviour must be tested on a physical iOS device before you open a pull request. Simulator
+runs, automated tests and AI-assisted code review are not enough on their own: background location, motion and battery
+behave differently on a real phone. Documentation-only changes are exempt.
 
-Contributors should include the following information in their pull requests:
+In the pull request (the [template](.github/PULL_REQUEST_TEMPLATE.md) asks for this), include:
 
 - Device model and iOS version.
 - Features and scenarios tested.
-- Testing duration, where applicable.
+- How long you tested, where it matters.
 - Known limitations or unresolved issues.
 
-Validate changes involving background location tracking, trip detection, data storage, permissions, or battery consumption under relevant real-world conditions.
+Changes to background location tracking, trip detection, data storage, permissions or battery use should be validated
+under the real-world conditions they affect (for example, a day of normal travel rather than a short walk).
 
-AI-assisted development is welcome. However, contributors are responsible for understanding, reviewing, and validating the code they submit.
-
-Documentation-only changes are exempt from this requirement.
-
-Our App is used by the public, and Apple releases take time for review. So, we cannot allowed changed without real testing.
+AI-assisted development is welcome, but you are responsible for understanding, reviewing and validating the code you
+submit. TripLibre is used by the public and every App Store release goes through Apple's review, so untested changes
+cannot be merged.
