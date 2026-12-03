@@ -23,3 +23,23 @@ Thanks for helping. The full guide is on the docs site: **<https://triplibre.hht
 Use the [issue templates](https://github.com/hhtdiary/TripLibre/issues/new/choose) for bugs and feature requests, and
 [SECURITY.md](SECURITY.md) for security problems. Everyone is expected to follow the
 [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are accepted under the [Apache License 2.0](LICENSE).
+
+## Additional Requirement
+### Real-Device Testing Requirement
+
+All contributions that modify the app's functionality must be tested on a physical iOS device before submitting a pull request. Simulator testing, automated tests, and AI-assisted code reviews alone are not sufficient.
+
+Contributors should include the following information in their pull requests:
+
+- Device model and iOS version.
+- Features and scenarios tested.
+- Testing duration, where applicable.
+- Known limitations or unresolved issues.
+
+Validate changes involving background location tracking, trip detection, data storage, permissions, or battery consumption under relevant real-world conditions.
+
+AI-assisted development is welcome. However, contributors are responsible for understanding, reviewing, and validating the code they submit.
+
+Documentation-only changes are exempt from this requirement.
+
+Our App is used by the public, and Apple releases take time for review. So, we cannot allowed changed without real testing.
