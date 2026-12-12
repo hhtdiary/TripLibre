@@ -67,6 +67,21 @@ let folder  = try Exporter(store: store).exportBundle(to: outputDirectory)</code
     <div class="sig"><code>func auditLog(entityID: String) throws -&gt; [AuditEntry]</code><span>History of corrections for one record.</span></div>
     <div class="sig"><code>func backup(to url: URL) throws</code><span>Consistent snapshot of the database file.</span></div>
     <div class="sig"><code>func eraseAll() throws</code><span>Delete all contents. Irreversible.</span></div>
+    <div class="sig"><code>func insertPointWithoutWaiting(_ p: RawPoint) throws -&gt; Bool</code><span>Write a fix now if the database is free, else hold it in memory until the current transaction ends (false). <code>waitForDeferredPoints()</code> flushes.</span></div>
+    <div class="sig"><code>let writes: WriteQueue</code><span>Where edits go so they never wait behind an inference run (below).</span></div>
+  </div>
+</div>
+
+<div class="api" id="write-queue">
+  <div class="api-head"><span class="kind">class</span><span class="name">WriteQueue</span><span class="file">Database/WriteQueue.swift</span></div>
+  <div class="api-body">
+    <p>A FIFO queue for writes that must never make the caller wait behind a long transaction (#138). If the write handle
+    is free and nothing is queued, the job runs at once on the caller's thread and its completion is called before
+    <code>submit</code> returns. Otherwise it is queued and run, in its own transaction and in submission order, on a
+    background serial queue once the handle is free; its completion is then delivered on <code>callbackQueue</code>.</p>
+    <div class="sig"><code>@discardableResult func submit&lt;T&gt;(_ job: @escaping () throws -&gt; T, completion: @escaping (Result&lt;T, Error&gt;) -&gt; Void = { _ in }) -&gt; Bool</code><span>True when the job already ran on this thread.</span></div>
+    <div class="sig"><code>var pendingCount: Int</code><span>Jobs waiting for the handle. <code>onPendingChange</code> reports changes on <code>callbackQueue</code> (main by default).</span></div>
+    <div class="sig"><code>func waitUntilIdle()</code><span>Block until every queued job has run (tests).</span></div>
   </div>
 </div>
 

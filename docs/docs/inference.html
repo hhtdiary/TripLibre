@@ -113,6 +113,14 @@ so the anchor stay is detected exactly as in a full run. <code>process(from:to:)
 <div class="callout note"><div class="ic">i</div>
 <p>The test suite asserts that incremental runs equal one-shot runs, repeated runs change nothing, edits survive full rebuilds,
 and deleted stops stay deleted.</p></div>
+<p id="edits-during-a-run"><b>Edits made during a run</b> (#138). A run is one write transaction on a background thread, and
+it holds the database's write handle until it commits. User edits never wait for it on the main thread: they go through
+<code>TravelStore.writes</code> (<code>WriteQueue</code>). When the handle is free an edit is saved at once. During a run
+it is queued and saved in order, each in its own transaction, the moment the run commits. That is when it used to be
+saved while the app sat frozen, so the result is the same. Meanwhile the question or cost prompt it answers is hidden,
+and the <i>Updating your diary…</i> banner says edits will be saved when the run finishes. A queued edit lands on what
+the run produced; rule 4 keeps visit IDs stable. If the run deleted the trip or visit an edit refers to, the edit fails
+with the usual error message.</p>
 
 <h2>6. Self-reported stamps</h2>
 <p>A stamp (<b>Stamp this moment</b>) means <i>something worth recording happened around here, around now</i>, never
