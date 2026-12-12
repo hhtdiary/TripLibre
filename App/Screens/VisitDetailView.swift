@@ -94,7 +94,8 @@ struct VisitDetailView: View {
                 if !ongoing { DatePicker("Left", selection: $departure, in: arrival...) }
                 if timesChanged(v) {
                     Button("Save times") {
-                        model.perform { try model.edit.setVisitTimes(v.id, arrival: arrival, departure: ongoing ? nil : departure) }
+                        let a = arrival, d = ongoing ? nil : departure
+                        model.perform { try model.edit.setVisitTimes(v.id, arrival: a, departure: d) }
                     }
                 }
                 Text(Fmt.duration((ongoing ? Date() : departure).timeIntervalSince(arrival))).foregroundStyle(Toon.muted)
@@ -225,7 +226,8 @@ struct VisitDetailView: View {
 
     private func saveNotes() {
         guard let v = visit, notes != (v.notes ?? "") else { return }
-        model.perform { try model.edit.setNotes(visitID: v.id, notes) }
+        let n = notes
+        model.perform { try model.edit.setNotes(visitID: v.id, n) }
     }
 
     private func load() {
@@ -364,10 +366,10 @@ struct SplitVisitSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } // a11y-check:disable duplicate-button-label (each one is in a different sheet or screen)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        model.perform {
-                            let stop = withStop ? stopPlaceID.map { (placeID: $0, arrival: stopArrive, departure: stopLeave) } : nil
-                            try model.edit.splitVisit(visit.id, leave: leave, back: back, stop: stop, mode: mode)
-                        }
+                        // taken now: a queued edit (#138) may run after the sheet and its state are gone
+                        let stop = withStop ? stopPlaceID.map { (placeID: $0, arrival: stopArrive, departure: stopLeave) } : nil
+                        let id = visit.id, leave = leave, back = back, mode = mode
+                        model.perform { try model.edit.splitVisit(id, leave: leave, back: back, stop: stop, mode: mode) }
                         dismiss()
                     }
                     .disabled(withStop && stopPlaceID == nil)

@@ -41,8 +41,10 @@ final class PlaceGeocoder {
             // address columns instead of saving the whole record back.
             var street = [mark.subThoroughfare, mark.thoroughfare].compactMap { $0 }.joined(separator: " ")
             if street.isEmpty { street = mark.name ?? "" }
-            _ = try? store.fillMissingAddress(placeID: id, address: street, city: mark.locality,
-                                              region: mark.administrativeArea, country: mark.isoCountryCode)
+            // through the write queue: places are created by inference, so a run may still hold the database (#138)
+            let store = self.store, city = mark.locality, region = mark.administrativeArea, country = mark.isoCountryCode
+            store.writes.submit { _ = try store.fillMissingAddress(placeID: id, address: street, city: city,
+                                                                   region: region, country: country) }
             try? await Task.sleep(nanoseconds: 1_200_000_000)   // Apple rate-limits geocoding
         }
     }

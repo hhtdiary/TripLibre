@@ -7,6 +7,12 @@ single summary, so release notes aren't kept anywhere else in the repository.
 
 ## Unreleased
 
+- **No more freezes while the diary updates** (#138): answering a question, adding a cost, stamping or any other
+  edit made while inference is running used to wait on the main thread for the run's database transaction, so the
+  app froze until it finished. Edits now go through a write queue (`WriteQueue`): when the database is free they are
+  saved at once as before; during a run they are queued, in order, and saved the moment it commits. The question or
+  cost prompt they answer disappears right away, and the "Updating your diary…" banner says the edits will be saved
+  when it finishes.
 - **Airport list download removed** (#130): Settings no longer offers to download the OurAirports list, so the app has
   no network access of its own beyond Apple's geocoder and map tiles. Airport codes in flights and imported trips now
   resolve to the places you saved with that IATA code (*Places › Code*); schema v9 drops the unused `airports` table.

@@ -4,6 +4,8 @@ import Foundation
 /// at record time is stored alongside in `tz`.
 public final class TravelStore: @unchecked Sendable {
     public let db: SQLiteConnection
+    /// User edits go through here so they never wait on the main thread behind an inference transaction (#138).
+    public let writes: WriteQueue
 
     private let deferredLock = NSLock()
     private var deferredPoints: [RawPoint] = []
@@ -13,6 +15,7 @@ public final class TravelStore: @unchecked Sendable {
 
     public init(path: String) throws {
         db = try SQLiteConnection(path: path)
+        writes = WriteQueue(db: db)
         try Schema.migrate(db)
     }
 

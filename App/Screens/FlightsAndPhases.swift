@@ -45,7 +45,7 @@ struct FlightsView: View {
                     }
                 }
                 .onDelete { idx in
-                    for i in idx { model.perform { try model.store.deleteFlight(flights[i].id) } }
+                    for id in idx.map({ flights[$0].id }) { model.perform { try model.store.deleteFlight(id) } }
                 }
             } header: { Text("All flights").toonSectionText() }
         }
@@ -139,7 +139,7 @@ struct LifePhasesView: View {
                         }
                     }
                 }
-                .onDelete { idx in for i in idx { model.perform { try model.store.deleteLifePhase(phases[i].id) } } }
+                .onDelete { idx in for id in idx.map({ phases[$0].id }) { model.perform { try model.store.deleteLifePhase(id) } } }
             } footer: {
                 Text("Periods like a semester, a job or a city of residence. Stats can be computed and compared per phase.")
                     .toonSectionText()
@@ -194,7 +194,8 @@ struct PhaseEditor: View {
                     Button("Save") { // a11y-check:disable duplicate-button-label (each one is in a different sheet or screen)
                         phase.startDate = Fmt.ymd(start)
                         phase.endDate = ongoing ? nil : Fmt.ymd(end)
-                        model.perform { try model.store.upsertLifePhase(phase) }
+                        let p = phase
+                        model.perform { try model.store.upsertLifePhase(p) }
                         dismiss()
                     }
                     .disabled(phase.name.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -216,14 +217,19 @@ struct ReviewView: View {
     @State private var trips: [Trip] = []
     @State private var quick: [TravelMode] = [.walk, .bus, .subway, .car]
     @State private var selected: IDBox?
+    /// Answered here: gone from the list at once, even while the answer waits for a run to commit (#138).
+    @State private var answered: Set<String> = []
+
+    private var shown: [Trip] { trips.filter { !answered.contains($0.id) } }
 
     var body: some View {
         List {
-            if trips.isEmpty { Text("All caught up.").foregroundStyle(Toon.muted) }
-            ForEach(trips) { t in
+            if shown.isEmpty { Text("All caught up.").foregroundStyle(Toon.muted) }
+            ForEach(shown) { t in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Fmt.shortDay(t.departure)).font(.caption.weight(.semibold)).foregroundStyle(Toon.muted)
                     TripRow(trip: t, quickModes: quick, day: t.departure) { m in
+                        answered.insert(t.id)
                         model.perform { try model.edit.setTripMode(t.id, m) }
                     }
                 }

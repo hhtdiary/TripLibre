@@ -200,7 +200,8 @@ struct TripDetailView: View {
 
     private func saveNotes() {
         guard let t = trip, notes != (t.notes ?? "") else { return }
-        model.perform { try model.edit.setNotes(tripID: t.id, notes) }
+        let n = notes
+        model.perform { try model.edit.setNotes(tripID: t.id, n) }
     }
 
     private func load() {
@@ -286,7 +287,8 @@ struct SplitTripSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Split") {
                         let stop = SplitTimes.tripStop(start: start, end: end, arrival: trip.arrival)
-                        model.perform { _ = try model.edit.splitTrip(trip.id, stopStart: stop.stopStart, stopEnd: stop.stopEnd,
+                        let id = trip.id, placeID = placeID, pin = pin
+                        model.perform { _ = try model.edit.splitTrip(id, stopStart: stop.stopStart, stopEnd: stop.stopEnd,
                                                                        placeID: placeID, at: pin) }
                         dismiss()
                     }
@@ -359,10 +361,10 @@ struct ModeChangeSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } // a11y-check:disable duplicate-button-label (each one is in a different sheet or screen)
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { // a11y-check:disable duplicate-button-label (each one is in a different sheet or screen)
-                        let at = time, mode = before
+                        let at = time, mode = before, after = after, tripID = trip.id
                         model.perform {
-                            try model.edit.addModeChange(tripID: trip.id, at: at, mode: after)
-                            if let s = try model.store.trip(trip.id)?.segments.first(where: { abs($0.end.timeIntervalSince(at)) < 1 }), s.mode != mode || !s.isUserSet {
+                            try model.edit.addModeChange(tripID: tripID, at: at, mode: after)
+                            if let s = try model.store.trip(tripID)?.segments.first(where: { abs($0.end.timeIntervalSince(at)) < 1 }), s.mode != mode || !s.isUserSet {
                                 try model.edit.setSegmentMode(s.id, mode)
                             }
                         }
