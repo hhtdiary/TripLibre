@@ -30,12 +30,12 @@ public enum PlaceRecall {
         }
     }
 
-    /// A place the user marked themselves: named, given a type, floor/unit or notes, made a favorite, created by
-    /// hand, or chosen for at least one visit. Places inference created and nobody touched are not recalled.
+    /// A place the user marked themselves: named, given a type, floor/unit or notes, made a favorite, grouped under a
+    /// brand, created by hand, or chosen for at least one visit. Places inference created and nobody touched are not recalled.
     public static func isUserMarked(_ p: Place, confirmedPlaceIDs: Set<String>) -> Bool {
         guard !p.deleted, p.mergedInto == nil else { return false }
         return p.isNamed || p.category != nil || Place.cleanCustom(p.unit) != nil || Place.cleanCustom(p.notes) != nil
-            || p.favorite || p.source == .manual || confirmedPlaceIDs.contains(p.id)
+            || p.favorite || p.groupID != nil || p.source == .manual || confirmedPlaceIDs.contains(p.id)
     }
 
     /// The user-marked places within `radius` m of `stop`, nearest first; near-ties go to the more visited, then

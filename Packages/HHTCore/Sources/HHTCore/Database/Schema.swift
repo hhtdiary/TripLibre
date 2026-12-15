@@ -356,6 +356,29 @@ enum Schema {
         """
         DROP TABLE airports;
         """,
+        // v10 — optional chain / brand groups for places (issue #123). A group only labels places for summaries: each
+        // place keeps its own id, coordinates and visits, and stays separate until the user groups it. Removing a place
+        // from its group just clears group_id. v_visits also names the group, so brand totals are one GROUP BY away.
+        """
+        CREATE TABLE place_groups (
+            id          TEXT PRIMARY KEY,
+            name        TEXT NOT NULL,
+            deleted     INTEGER NOT NULL DEFAULT 0,
+            created_at  REAL NOT NULL,
+            updated_at  REAL NOT NULL
+        );
+        ALTER TABLE places ADD COLUMN group_id TEXT REFERENCES place_groups(id);
+        CREATE INDEX idx_places_group ON places(group_id);
+        DROP VIEW v_visits;
+        CREATE VIEW v_visits AS
+        SELECT v.*,
+               p.name AS place_name, p.category AS place_category,
+               COALESCE(v.departure_ts, strftime('%s','now')) - v.arrival_ts AS duration_s,
+               g.id AS place_group_id, g.name AS place_group_name
+        FROM visits v LEFT JOIN places p ON p.id = v.place_id
+        LEFT JOIN place_groups g ON g.id = p.group_id AND g.deleted = 0
+        WHERE v.deleted = 0;
+        """,
     ]
 
     static func migrate(_ db: SQLiteConnection) throws {

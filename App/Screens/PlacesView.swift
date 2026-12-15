@@ -19,6 +19,10 @@ struct PlacesView: View {
 
     @State private var places: [Place] = []
     @State private var stats: [String: TravelStore.PlaceStats] = [:]
+    @State private var groups: [PlaceGroup] = []
+    @State private var groupStats: [String: TravelStore.PlaceStats] = [:]
+    /// Issue #123: show each brand as one tile (its places added up), or every place on its own.
+    @AppStorage("placesByBrand") private var byBrand = true
     @State private var query = ""
     @State private var sort: Sort = .time
     @State private var namedOnly = false
@@ -40,12 +44,15 @@ struct PlacesView: View {
                 ToonFlow {
                     ForEach(Sort.allCases) { s in pill(s.title, on: sort == s) { sort = s } }
                     pill(L("Named"), on: namedOnly, icon: namedOnly ? "checkmark" : nil) { namedOnly.toggle() }
+                    if !groups.isEmpty {
+                        pill(L("By brand"), on: byBrand, icon: byBrand ? "checkmark" : nil) { byBrand.toggle() }
+                    }
                 }
                 .padding(.vertical, 4).padding(.trailing, 4)
 
-                let named = shown.filter(\.isNamed)
-                let unnamed = shown.filter { !$0.isNamed }
-                if shown.isEmpty {
+                let items = tiles
+                let unnamed = shown.filter { !$0.isNamed && !inShownBrand($0) }
+                if items.isEmpty && unnamed.isEmpty {
                     HStack(spacing: 12) {
                         Mascot(size: 44)
                         Text(query.isEmpty ? L("No places yet. They appear once you've stayed somewhere a few minutes.")
@@ -54,14 +61,22 @@ struct PlacesView: View {
                     }
                     .padding(.top, 8)
                 }
-                if !named.isEmpty {
+                if !items.isEmpty {
                     LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(Array(named.enumerated()), id: \.element.id) { i, p in
-                            NavigationLink { PlaceDetailView(placeID: p.id) } label: {
-                                PlaceTile(place: p, stats: stats[p.id]).tilt(tilts[i % tilts.count])
+                        ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
+                            switch item {
+                            case .place(let p):
+                                NavigationLink { PlaceDetailView(placeID: p.id) } label: {
+                                    PlaceTile(place: p, stats: stats[p.id]).tilt(tilts[i % tilts.count])
+                                }
+                                .buttonStyle(.plain)
+                                .contextMenu { deleteButton(p) } // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
+                            case .brand(let g, let members):
+                                NavigationLink { PlaceGroupDetailView(groupID: g.id) } label: {
+                                    PlaceGroupTile(group: g, places: members, stats: groupStats[g.id]).tilt(tilts[i % tilts.count])
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
-                            .contextMenu { deleteButton(p) } // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
                         }
                     }
                     .padding(.vertical, 4)
@@ -93,6 +108,56 @@ struct PlacesView: View {
         .task(id: model.revision) {
             places = (try? model.store.places()) ?? []
             stats = (try? model.store.placeStats()) ?? [:]
+            groups = (try? model.store.placeGroups()) ?? []
+            groupStats = (try? model.store.placeGroupStats()) ?? [:]
+        }
+    }
+
+    /// A tile in the grid: a named place, or (by brand) a brand standing for all its places.
+    enum Tile: Identifiable {
+        case place(Place)
+        case brand(PlaceGroup, [Place])
+        var id: String {
+            switch self {
+            case .place(let p): return p.id
+            case .brand(let g, _): return "brand:" + g.id
+            }
+        }
+    }
+
+    /// Whether `p` is shown inside a brand tile instead of on its own.
+    private func inShownBrand(_ p: Place) -> Bool {
+        byBrand && p.groupID.map { id in groups.contains { $0.id == id } } == true
+    }
+
+    /// Named places, and by brand each brand once (its places' total) where one of its places is shown, sorted together.
+    private var tiles: [Tile] {
+        let ps = shown
+        var out: [Tile] = ps.filter { $0.isNamed && !inShownBrand($0) }.map { .place($0) }
+        if byBrand {
+            for g in groups {
+                let members = places.filter { $0.groupID == g.id }
+                let matchesQuery = !query.isEmpty && g.name.localizedCaseInsensitiveContains(query)
+                if !members.isEmpty, matchesQuery || ps.contains(where: { $0.groupID == g.id }) { out.append(.brand(g, members)) }
+            }
+        }
+        func st(_ t: Tile) -> TravelStore.PlaceStats? {
+            switch t {
+            case .place(let p): return stats[p.id]
+            case .brand(let g, _): return groupStats[g.id]
+            }
+        }
+        func name(_ t: Tile) -> String {
+            switch t {
+            case .place(let p): return p.displayName
+            case .brand(let g, _): return g.name
+            }
+        }
+        switch sort {
+        case .time: return out.sorted { (st($0)?.totalDwell ?? 0) > (st($1)?.totalDwell ?? 0) }
+        case .visits: return out.sorted { (st($0)?.visitCount ?? 0) > (st($1)?.visitCount ?? 0) }
+        case .recent: return out.sorted { (st($0)?.lastVisit ?? .distantPast) > (st($1)?.lastVisit ?? .distantPast) }
+        case .name: return out.sorted { name($0).localizedCaseInsensitiveCompare(name($1)) == .orderedAscending }
         }
     }
 
@@ -258,6 +323,7 @@ struct PlaceDetailView: View {
                     }
                     Toggle("Favorite", isOn: Binding(get: { draft?.favorite ?? false }, set: { draft?.favorite = $0 }))
                 } header: { Text("Place").toonSectionText() }
+                if let saved = place { PlaceBrandSection(place: saved, draft: p) }
                 Section {
                     LabeledContent("Address") {
                         TextField("Address", text: Binding(get: { draft?.address ?? "" }, set: { draft?.address = $0.isEmpty ? nil : $0 }))

@@ -98,8 +98,10 @@ struct PlaceReviewCard: View {
             PlacePickerView(near: review.visit.coordinate) { choice in
                 switch choice {
                 case .existing(let id): model.perform(answering: [review.id]) { try model.edit.setVisitPlace(review.id, placeID: id) }
-                case .new(let name, let cat, let custom):
-                    model.perform(answering: [review.id]) { try model.edit.createPlace(forVisit: review.id, name: name, category: cat, customCategory: custom) }
+                case .new(let name, let cat, let custom, let group):
+                    model.perform(answering: [review.id]) {
+                        try model.edit.createPlace(forVisit: review.id, name: name, category: cat, customCategory: custom, group: group)
+                    }
                 }
             }
             .environmentObject(model)

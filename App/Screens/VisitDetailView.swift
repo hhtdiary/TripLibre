@@ -166,8 +166,8 @@ struct VisitDetailView: View {
             PlacePickerView(near: v.coordinate) { choice in
                 switch choice {
                 case .existing(let id): model.perform { try model.edit.setVisitPlace(v.id, placeID: id) }
-                case .new(let name, let cat, let custom):
-                    model.perform { try model.edit.createPlace(forVisit: v.id, name: name, category: cat, customCategory: custom) }
+                case .new(let name, let cat, let custom, let group):
+                    model.perform { try model.edit.createPlace(forVisit: v.id, name: name, category: cat, customCategory: custom, group: group) }
                 }
             }
             .environmentObject(model)
@@ -247,7 +247,8 @@ struct VisitDetailView: View {
     }
 }
 
-enum PlaceChoice { case existing(String), new(String, PlaceCategory?, String?) }
+/// `new` carries the brand the user chose to group the new place under (issue #123), nil to keep it separate.
+enum PlaceChoice { case existing(String), new(String, PlaceCategory?, String?, PlaceGroupChoice?) }
 
 struct PlacePickerView: View {
     @EnvironmentObject var model: AppModel
@@ -260,6 +261,9 @@ struct PlacePickerView: View {
     @State private var newName = ""
     @State private var newCategory: PlaceCategory? = nil
     @State private var newCustom: String? = nil
+    @State private var groupSuggestions: [PlaceGrouping.Suggestion] = []
+    @State private var groupChoice: PlaceGroupChoice?
+    @State private var keptSeparate: Set<String> = []
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
 
     var body: some View {
@@ -267,9 +271,18 @@ struct PlacePickerView: View {
             List {
                 Section {
                     LabeledContent("Name") { TextField("Name", text: $newName, prompt: Text("e.g. Home, Penn, 30th St Station")) }
+                    // issue #123: a name like one of your places offers their brand; nothing is grouped unless you choose
+                    ForEach(groupSuggestions.filter { !keptSeparate.contains($0.id) }) { s in
+                        GroupSuggestionRow(suggestion: s, chosen: groupChoice == s.choice,
+                                           onGroup: { groupChoice = s.choice },
+                                           onKeep: {
+                                               keptSeparate.insert(s.id)
+                                               if groupChoice == s.choice { groupChoice = nil }
+                                           })
+                    }
                     PlaceCategoryPicker(selection: $newCategory, custom: $newCustom)
                     Button("Create and use") {
-                        onPick(.new(newName.trimmingCharacters(in: .whitespaces), newCategory, newCustom))
+                        onPick(.new(newName.trimmingCharacters(in: .whitespaces), newCategory, newCustom, groupChoice))
                         dismiss()
                     }
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -299,6 +312,12 @@ struct PlacePickerView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } } // a11y-check:disable duplicate-button-label (each one is in a different sheet or screen)
             .onAppear {
                 places = ((try? model.store.places()) ?? []).sorted { Geo.distance($0.coordinate, near) < Geo.distance($1.coordinate, near) }
+            }
+            .onChange(of: newName) { _, name in
+                let trimmed = name.trimmingCharacters(in: .whitespaces)
+                groupSuggestions = trimmed.isEmpty ? [] : ((try? model.store.groupingSuggestions(forName: trimmed)) ?? [])
+                // a choice made for an earlier spelling only stands while it is still suggested
+                if let c = groupChoice, !groupSuggestions.contains(where: { $0.choice == c }) { groupChoice = nil }
             }
         }
     }

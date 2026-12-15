@@ -167,15 +167,15 @@ public final class TravelStore: @unchecked Sendable {
     public func upsertPlace(_ p: Place) throws {
         try db.run("""
             INSERT INTO places(id, name, lat, lon, radius_m, address, city, region, country, category, category_custom, code,
-                unit, favorite, notes, source, merged_into, deleted, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                unit, favorite, notes, source, merged_into, deleted, group_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(id) DO UPDATE SET name=excluded.name, lat=excluded.lat, lon=excluded.lon,
                 radius_m=excluded.radius_m, address=excluded.address, city=excluded.city, region=excluded.region,
                 country=excluded.country, category=excluded.category, category_custom=excluded.category_custom, code=excluded.code, unit=excluded.unit, favorite=excluded.favorite,
                 notes=excluded.notes, source=excluded.source, merged_into=excluded.merged_into,
-                deleted=excluded.deleted, updated_at=excluded.updated_at
+                deleted=excluded.deleted, group_id=excluded.group_id, updated_at=excluded.updated_at
             """, p.id, p.name, p.coordinate.latitude, p.coordinate.longitude, p.radius, p.address, p.city, p.region,
             p.country, p.category?.rawValue, p.category == .other ? Place.cleanCustom(p.customCategory) : nil, p.code, Place.cleanCustom(p.unit), p.favorite, p.notes, p.source.rawValue, p.mergedInto,
-            p.deleted, p.createdAt, p.updatedAt)
+            p.deleted, p.groupID, p.createdAt, p.updatedAt)
     }
 
     /// Fill only the address fields that are still empty, in one statement. For background writers such as the
@@ -251,7 +251,7 @@ public final class TravelStore: @unchecked Sendable {
     public func pruneOrphanPlaces() throws {
         try db.run("""
             DELETE FROM places WHERE source = 'inferred' AND name IS NULL AND category IS NULL AND merged_into IS NULL
-              AND notes IS NULL AND unit IS NULL AND favorite = 0
+              AND notes IS NULL AND unit IS NULL AND favorite = 0 AND group_id IS NULL
               AND id NOT IN (SELECT place_id FROM visits WHERE place_id IS NOT NULL)
               AND id NOT IN (SELECT merged_into FROM places WHERE merged_into IS NOT NULL)
             """)
@@ -265,7 +265,8 @@ public final class TravelStore: @unchecked Sendable {
               code: r.string("code"), unit: r.string("unit"),
               favorite: r.bool("favorite"), notes: r.string("notes"),
               source: RecordSource(rawValue: r.string("source") ?? "") ?? .inferred, mergedInto: r.string("merged_into"),
-              deleted: r.bool("deleted"), createdAt: r.date("created_at") ?? Date(), updatedAt: r.date("updated_at") ?? Date())
+              deleted: r.bool("deleted"), groupID: r.string("group_id"),
+              createdAt: r.date("created_at") ?? Date(), updatedAt: r.date("updated_at") ?? Date())
     }
 
     public struct PlaceStats: Sendable {
@@ -289,6 +290,62 @@ public final class TravelStore: @unchecked Sendable {
             }
         }
         return out
+    }
+
+    // MARK: - Place groups (chains / brands, issue #123)
+
+    public func upsertPlaceGroup(_ g: PlaceGroup) throws {
+        try db.run("""
+            INSERT INTO place_groups(id, name, deleted, created_at, updated_at) VALUES (?,?,?,?,?)
+            ON CONFLICT(id) DO UPDATE SET name=excluded.name, deleted=excluded.deleted, updated_at=excluded.updated_at
+            """, g.id, g.name, g.deleted, g.createdAt, g.updatedAt)
+    }
+
+    public func placeGroup(_ id: String) throws -> PlaceGroup? {
+        try db.query("SELECT * FROM place_groups WHERE id = ?", id).first.map(Self.placeGroup)
+    }
+
+    /// Groups that still exist (not deleted), by name.
+    public func placeGroups() throws -> [PlaceGroup] {
+        try db.query("SELECT * FROM place_groups WHERE deleted = 0 ORDER BY name COLLATE NOCASE").map(Self.placeGroup)
+    }
+
+    /// Active places in a group, by name.
+    public func places(inGroup groupID: String) throws -> [Place] {
+        try db.query("""
+            SELECT * FROM places WHERE group_id = ? AND merged_into IS NULL AND deleted = 0 ORDER BY name COLLATE NOCASE
+            """, groupID).map(Self.place)
+    }
+
+    /// Visit count and dwell time per group, summed over its places. Each visit has one place, so it counts once.
+    public func placeGroupStats() throws -> [String: PlaceStats] {
+        let now = Date().timeIntervalSince1970
+        var out: [String: PlaceStats] = [:]
+        for r in try db.query("""
+            SELECT p.group_id, COUNT(*) AS n, SUM(COALESCE(v.departure_ts, ?) - v.arrival_ts) AS dwell,
+                   MIN(v.arrival_ts) AS first, MAX(v.arrival_ts) AS last
+            FROM visits v JOIN places p ON p.id = v.place_id
+            JOIN place_groups g ON g.id = p.group_id AND g.deleted = 0
+            WHERE v.deleted = 0 GROUP BY p.group_id
+            """, now) {
+            if let id = r.string("group_id") {
+                out[id] = PlaceStats(visitCount: r.int("n") ?? 0, totalDwell: r.double("dwell") ?? 0,
+                                     firstVisit: r.date("first"), lastVisit: r.date("last"))
+            }
+        }
+        return out
+    }
+
+    /// Groups or places to offer when the user names a place `name` (issue #123). Read from the local database only;
+    /// nothing is grouped.
+    public func groupingSuggestions(forName name: String, placeID: String? = nil,
+                                    limit: Int = PlaceGrouping.defaultLimit) throws -> [PlaceGrouping.Suggestion] {
+        PlaceGrouping.suggestions(forName: name, placeID: placeID, places: try places(), groups: try placeGroups(), limit: limit)
+    }
+
+    static func placeGroup(_ r: Row) -> PlaceGroup {
+        PlaceGroup(id: r.string("id") ?? "", name: r.string("name") ?? "", deleted: r.bool("deleted"),
+                   createdAt: r.date("created_at") ?? Date(), updatedAt: r.date("updated_at") ?? Date())
     }
 
     // MARK: - Visits
@@ -658,7 +715,7 @@ public final class TravelStore: @unchecked Sendable {
 
     public func counts() -> [String: Int] {
         var out: [String: Int] = [:]
-        for t in ["raw_location_points", "motion_activities", "places", "visits", "trips", "trip_segments", "flights", "stamps", "expenses", "audit_log"] {
+        for t in ["raw_location_points", "motion_activities", "places", "place_groups", "visits", "trips", "trip_segments", "flights", "stamps", "expenses", "audit_log"] {
             out[t] = (try? db.scalar("SELECT COUNT(*) FROM \(t)").description).flatMap { Int($0) } ?? 0
         }
         return out
@@ -667,7 +724,7 @@ public final class TravelStore: @unchecked Sendable {
     /// Permanently erase everything (user-initiated from Settings).
     public func eraseAll() throws {
         try db.transaction {
-            for t in ["journey_members", "trip_segments", "flights", "trips", "visits", "journeys", "places",
+            for t in ["journey_members", "trip_segments", "flights", "trips", "visits", "journeys", "places", "place_groups",
                       "raw_location_points", "motion_activities", "stamps", "expenses", "life_phases", "audit_log", "app_meta"] {
                 try db.run("DELETE FROM \(t)")
             }

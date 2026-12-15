@@ -7,6 +7,14 @@ single summary, so release notes aren't kept anywhere else in the repository.
 
 ## Unreleased
 
+- **Brands for chain places** (#123): places of one chain (two McDonald's, several CVS) can be grouped under a brand
+  to see the total time and visits across them, while each place keeps its own name, location and visits. Naming a
+  new place, or renaming one, like a place you saved offers *Group under …?* (*Group with brand* / *Keep separate*);
+  names are normalized and compared on the device, against your own places only, and nothing is grouped
+  automatically. Places can show *By brand*; a brand's screen lists each place with its own totals and can rename,
+  add, remove or split. Schema v10 adds `place_groups` and `places.group_id`; exports add `group_id` / `group_name`
+  to `places.csv` and `places.geojson`, `place_group_id` / `place_group_name` to `visits.csv`, and `place_groups` to
+  `data.json`, all after the existing columns.
 - **No more freezes while the diary updates** (#138): answering a question, adding a cost, stamping or any other
   edit made while inference is running used to wait on the main thread for the run's database transaction, so the
   app froze until it finished. Edits now go through a write queue (`WriteQueue`): when the database is free they are
