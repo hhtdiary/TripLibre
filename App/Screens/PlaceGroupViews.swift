@@ -53,6 +53,7 @@ struct GroupSuggestionRow: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
+        .accessibilityLabel(chosen ? L("Will be grouped under %@", suggestion.brand) : L("Group under %@?", suggestion.brand))
     }
 
     private var detail: String {
@@ -137,8 +138,9 @@ struct PlaceBrandSection: View {
                 .toonSectionText()
         }
         .task(id: "\(model.revision)|\(draft.name ?? "")") { load() }
-        .alert(L("New brand"), isPresented: Binding(get: { newBrand != nil }, set: { if !$0 { newBrand = nil } })) {
+        .alert(L("New brand"), isPresented: Binding(get: { newBrand != nil }, set: { if !$0 { newBrand = nil } })) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
             TextField(L("Brand name"), text: Binding(get: { newBrand ?? "" }, set: { newBrand = $0 }))
+                .accessibilityLabel(L("Brand name"))
             Button(L("Create")) {
                 if let name = Place.cleanCustom(newBrand) { group(.create(name: name, placeIDs: [])) }
                 newBrand = nil
@@ -189,7 +191,9 @@ struct PlaceGroupDetailView: View {
                     if let last = total?.lastVisit { LabeledContent("Recent", value: Fmt.shortDay(last)) }
                 } header: { Text(L("%lld places", places.count)).toonSectionText() }
                 Section {
-                    LabeledContent(L("Brand name")) { TextField(L("Brand name"), text: $name) }
+                    LabeledContent(L("Brand name")) {
+                        TextField(L("Brand name"), text: $name).accessibilityLabel(L("Brand name"))
+                    }
                     if Place.cleanCustom(name) != nil, Place.cleanCustom(name) != g.name {
                         Button("Save") {
                             let n = name
@@ -207,7 +211,7 @@ struct PlaceGroupDetailView: View {
                             }
                         }
                         .swipeActions { removeButton(p) }
-                        .contextMenu { removeButton(p) }
+                        .contextMenu { removeButton(p) } // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
                     }
                     Button { showAdd = true } label: { Label(L("Add a place…"), systemImage: "plus") }
                 } header: { Text(L("Places in this brand")).toonSectionText() }
