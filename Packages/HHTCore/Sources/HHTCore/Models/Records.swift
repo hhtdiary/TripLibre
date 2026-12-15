@@ -69,6 +69,8 @@ public struct Place: Identifiable, Equatable, Hashable, Sendable {
     public var source: RecordSource
     public var mergedInto: String?
     public var deleted: Bool
+    /// The chain / brand this place is grouped under, if the user grouped it (issue #123). Never set automatically.
+    public var groupID: String?
     public var createdAt: Date
     public var updatedAt: Date
 
@@ -76,8 +78,8 @@ public struct Place: Identifiable, Equatable, Hashable, Sendable {
                 address: String? = nil, city: String? = nil, region: String? = nil, country: String? = nil,
                 category: PlaceCategory? = nil, customCategory: String? = nil, code: String? = nil, unit: String? = nil,
                 favorite: Bool = false, notes: String? = nil, source: RecordSource = .inferred, mergedInto: String? = nil, deleted: Bool = false,
-                createdAt: Date = Date(), updatedAt: Date = Date()) {
-        self.id = id; self.name = name; self.coordinate = coordinate; self.radius = radius
+                groupID: String? = nil, createdAt: Date = Date(), updatedAt: Date = Date()) {
+        self.id = id; self.name = name; self.coordinate = coordinate; self.radius = radius; self.groupID = groupID
         self.address = address; self.city = city; self.region = region; self.country = country
         self.category = category; self.customCategory = customCategory; self.code = code; self.unit = unit; self.favorite = favorite; self.notes = notes
         self.source = source; self.mergedInto = mergedInto; self.deleted = deleted; self.createdAt = createdAt; self.updatedAt = updatedAt
@@ -100,6 +102,20 @@ public struct Place: Identifiable, Equatable, Hashable, Sendable {
     public static func cleanCustom(_ s: String?) -> String? {
         let t = (s ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return t.isEmpty ? nil : t
+    }
+}
+
+/// A chain or brand (e.g. "McDonald's") that several of the user's places belong to (issue #123). Only a label for
+/// summaries: the places in it keep their own ids, coordinates, names and visits.
+public struct PlaceGroup: Identifiable, Equatable, Hashable, Sendable {
+    public var id: String
+    public var name: String
+    public var deleted: Bool
+    public var createdAt: Date
+    public var updatedAt: Date
+
+    public init(id: String = newID(), name: String, deleted: Bool = false, createdAt: Date = Date(), updatedAt: Date = Date()) {
+        self.id = id; self.name = name; self.deleted = deleted; self.createdAt = createdAt; self.updatedAt = updatedAt
     }
 }
 

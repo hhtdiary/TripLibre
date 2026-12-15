@@ -61,7 +61,7 @@ CoreMotion activity episodes: `ts` (start), `activity` (`stationary|walking|runn
 
 ### places
 
-`id, name, lat, lon, radius_m, address, city, region, country, category, category_custom, code, unit, favorite, notes, source, merged_into, deleted, created_at, updated_at`
+`id, name, lat, lon, radius_m, address, city, region, country, category, category_custom, code, unit, favorite, notes, source, merged_into, deleted, group_id, created_at, updated_at`
 
 - `category`: `home, work_school, restaurant, cafe, grocery, shopping, recreation, entertainment, airport, rail_station, transit_station, hotel, friend_family, medical, other`, plus (schema v4, issue #56) `stadium, event_venue, museum, library, convenience_store, gas_station, bar, gym, pharmacy, bank, civic, religious, parking`, and (schema v8) `postal` (post office / mailing service). Codes are never renamed, so older exports stay valid; the app's picker groups them (home & work, food & drink, shopping & errands, leisure & culture, health & services, travel & transport). Place category is separate from trip purpose and mode: it only supplies a default purpose (`PlaceCategory.defaultPurpose`, mirrored in `v_trips.purpose_final`).
 - `category_custom` (schema v5): the user's own type name for a place whose `category` is `other` (e.g. "Volunteering"); NULL otherwise. It is a label only: such places still count as `other` for default purpose and analysis. Exported in `places.csv`, `places.geojson`, `data.json`, and as `place_category_custom` in `visits.csv`.
@@ -70,7 +70,18 @@ CoreMotion activity episodes: `ts` (start), `activity` (`stationary|walking|runn
 - `merged_into`: set when the user merges duplicates (the row stays as a tombstone; all visits point to the target).
 - `deleted`: soft delete (schema v2) when the user deletes a place that isn't real; its visits are soft-deleted too
   and the trips around them joined, as for "this wasn't a stop".
+- `group_id` (schema v10, issue #123): the chain / brand (`place_groups.id`) the user grouped this place under, NULL
+  if none. Never set automatically: the app only suggests a group when a new or renamed place's name is similar to
+  one of the user's own places or groups (`PlaceGrouping`, on device). Grouping does not touch visits, names or
+  coordinates; removing a place from its group clears `group_id`. Exported as `group_id` / `group_name` in
+  `places.csv` and `places.geojson`, and as `place_group_id` / `place_group_name` in `visits.csv`.
 - First/last visit, visit count and dwell are derived (see `places.csv` export or `placeStats()`).
+
+### place_groups  (schema v10; chains / brands, issue #123)
+
+`id, name, deleted, created_at, updated_at`. A label that adds places up for summaries (`placeGroupStats()`: visit
+count and dwell over the group's places; each visit has one place, so nothing is counted twice). A group is
+soft-deleted when its last place leaves it, is merged or is deleted, or when the user splits it.
 
 ### visits  (activities / stays)
 
@@ -156,7 +167,8 @@ Key/value: `last_inference_at`.
 
 - `v_trips`: non-deleted trips + `mode_final`, `purpose_final` (explicit → visit purpose → place-category default),
   `duration_s`, `origin_place_final`, `destination_place_final`.
-- `v_visits`: non-deleted visits + place name/category + `duration_s`.
+- `v_visits`: non-deleted visits + place name/category + `duration_s`, and (schema v10) `place_group_id`,
+  `place_group_name` of the place's brand group, if any.
 
 ## Export files
 

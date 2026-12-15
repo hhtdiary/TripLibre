@@ -46,6 +46,15 @@ def main(path: str) -> None:
         assert set(csv.expenses["trip_id"].dropna()) <= set(csv.trips["trip_id"]), "costs reference unknown trips"
         assert set(csv.expenses["visit_id"].dropna()) <= visit_ids, "costs reference unknown visits"
 
+    # brand groups (issue #123): optional columns, the same group for each place in both, and never extra visits
+    if "group_id" in csv.places.columns:
+        assert "group_name" in csv.places.columns, "places.csv has group_id without group_name"
+        db_groups = db.places.set_index("place_id")["group_id"].dropna().to_dict() if "group_id" in db.places else {}
+        csv_groups = csv.places.set_index("place_id")["group_id"].dropna().to_dict()
+        assert {k: v for k, v in csv_groups.items() if k in db.places["place_id"].values} == db_groups, \
+            "place groups differ between CSV and SQLite"
+        assert len(csv.visits) == len(db.visits), "grouping changed the number of visits"
+
     s = summary(db)
     assert s["trips"] == len(db.trips)
     print(summary(csv).round(2).to_string())

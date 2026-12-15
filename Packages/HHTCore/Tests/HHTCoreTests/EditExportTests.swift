@@ -276,7 +276,9 @@ struct EditExportTests {
         let edit = EditService(store: store)
         let v = try store.allVisits()
         try edit.createPlace(forVisit: v[0].id, name: "Home", category: .home)
-        try edit.createPlace(forVisit: v[1].id, name: "Penn", category: .workSchool)
+        let penn = try edit.createPlace(forVisit: v[1].id, name: "Penn", category: .workSchool)
+        // a brand group (issue #123) so the contract check covers group_id / group_name
+        try edit.createPlaceGroup(name: "University", placeIDs: [penn.id])
         try edit.setTripMode(try store.allTrips()[0].id, .bicycle)
         // one stamp at Penn (attached by the next run) so the contract check covers stamps.csv
         let tap = v[1].arrival.addingTimeInterval(600)

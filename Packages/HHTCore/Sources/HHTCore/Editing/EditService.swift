@@ -332,10 +332,11 @@ public final class EditService: @unchecked Sendable {
         }
     }
 
-    /// Create a named place at the visit's location (or given coordinate) and assign it.
+    /// Create a named place at the visit's location (or given coordinate) and assign it. `group` puts the new place
+    /// under a chain / brand the user chose (issue #123); nil keeps it a separate place.
     @discardableResult
     public func createPlace(forVisit visitID: String, name: String, category: PlaceCategory?, customCategory: String? = nil,
-                            coordinate: Coordinate? = nil, radius: Double = 80) throws -> Place {
+                            coordinate: Coordinate? = nil, radius: Double = 80, group: PlaceGroupChoice? = nil) throws -> Place {
         try db.transaction {
             let v = try visitOrThrow(visitID)
             let p = Place(name: name, coordinate: coordinate ?? v.coordinate, radius: radius, category: category,
@@ -343,7 +344,8 @@ public final class EditService: @unchecked Sendable {
             try store.upsertPlace(p)
             try store.audit("place", p.id, "create", field: "name", new: name)
             try setVisitPlace(visitID, placeID: p.id)
-            return p
+            if let group { try groupPlace(p.id, group) }
+            return try store.place(p.id) ?? p
         }
     }
 
@@ -369,6 +371,7 @@ public final class EditService: @unchecked Sendable {
                 ("favorite", String(old.favorite), String(p.favorite)),
                 ("lat", String(old.coordinate.latitude), String(p.coordinate.latitude)),
                 ("lon", String(old.coordinate.longitude), String(p.coordinate.longitude)),
+                ("group_id", old.groupID, p.groupID),
             ]
             for (f, o, n) in pairs where o != n { try store.audit("place", p.id, "update", field: f, old: o, new: n) }
         }
@@ -388,6 +391,7 @@ public final class EditService: @unchecked Sendable {
             src.updatedAt = Date()
             try store.upsertPlace(src)
             try store.audit("place", sourceID, "merge", field: "merged_into", old: nil, new: "\(targetID) (\(n) visits)")
+            if let g = src.groupID { try retireGroupIfEmpty(g) }
         }
     }
 
@@ -402,7 +406,91 @@ public final class EditService: @unchecked Sendable {
             p.updatedAt = Date()
             try store.upsertPlace(p)
             try store.audit("place", placeID, "delete", field: "visits_deleted", new: String(visits.count))
+            if let g = p.groupID { try retireGroupIfEmpty(g) }
         }
+    }
+
+    // MARK: - Chain / brand groups (issue #123)
+    //
+    // A group only labels places for summaries. Grouping never moves, merges or deletes a visit, and never changes a
+    // place's own name, coordinates or other fields; ungrouping just clears the label. So every decision is reversible.
+
+    /// Put a place under a group: an existing one, or a new one made with the given ungrouped places.
+    @discardableResult
+    public func groupPlace(_ placeID: String, _ choice: PlaceGroupChoice) throws -> PlaceGroup {
+        try db.transaction {
+            switch choice {
+            case .join(let groupID):
+                guard let g = try store.placeGroup(groupID), !g.deleted else { throw EditError.notFound("place group \(groupID)") }
+                try setPlaceGroup(placeID, groupID: g.id)
+                return g
+            case .create(let name, let others):
+                return try createPlaceGroup(name: name, placeIDs: [placeID] + others.filter { $0 != placeID })
+            }
+        }
+    }
+
+    /// Make a new group called `name` and put the given places in it (they leave any group they were in).
+    @discardableResult
+    public func createPlaceGroup(name: String, placeIDs: [String]) throws -> PlaceGroup {
+        guard let clean = Place.cleanCustom(name) else { throw EditError.invalid("A brand needs a name") }
+        return try db.transaction {
+            let g = PlaceGroup(name: clean)
+            try store.upsertPlaceGroup(g)
+            try store.audit("place_group", g.id, "create", field: "name", new: clean)
+            for id in placeIDs { try setPlaceGroup(id, groupID: g.id) }
+            return g
+        }
+    }
+
+    /// Put a place in a group, or take it out of its group with nil. A group left with no places is removed.
+    public func setPlaceGroup(_ placeID: String, groupID: String?) throws {
+        try db.transaction {
+            guard var p = try store.place(placeID), !p.deleted, p.mergedInto == nil else {
+                throw EditError.notFound("place \(placeID)")
+            }
+            if let groupID, try store.placeGroup(groupID).map({ !$0.deleted }) != true {
+                throw EditError.notFound("place group \(groupID)")
+            }
+            let old = p.groupID
+            guard old != groupID else { return }
+            p.groupID = groupID
+            p.updatedAt = Date()
+            try store.upsertPlace(p)
+            try store.audit("place", placeID, groupID == nil ? "ungroup" : "group", field: "group_id", old: old, new: groupID)
+            if let old { try retireGroupIfEmpty(old) }
+        }
+    }
+
+    public func renamePlaceGroup(_ groupID: String, name: String) throws {
+        guard let clean = Place.cleanCustom(name) else { throw EditError.invalid("A brand needs a name") }
+        try db.transaction {
+            guard var g = try store.placeGroup(groupID), !g.deleted else { throw EditError.notFound("place group \(groupID)") }
+            guard g.name != clean else { return }
+            let old = g.name
+            g.name = clean
+            g.updatedAt = Date()
+            try store.upsertPlaceGroup(g)
+            try store.audit("place_group", groupID, "update", field: "name", old: old, new: clean)
+        }
+    }
+
+    /// Split a group back into separate places: each leaves the group (keeping everything else) and the group goes.
+    public func ungroup(_ groupID: String) throws {
+        try db.transaction {
+            guard try store.placeGroup(groupID).map({ !$0.deleted }) == true else { throw EditError.notFound("place group \(groupID)") }
+            for p in try store.places(inGroup: groupID) { try setPlaceGroup(p.id, groupID: nil) }
+            try retireGroupIfEmpty(groupID)
+        }
+    }
+
+    /// Soft-delete a group no active place belongs to any more.
+    private func retireGroupIfEmpty(_ groupID: String) throws {
+        guard var g = try store.placeGroup(groupID), !g.deleted, try store.places(inGroup: groupID).isEmpty else { return }
+        g.deleted = true
+        g.updatedAt = Date()
+        try store.upsertPlaceGroup(g)
+        try store.audit("place_group", groupID, "delete", field: "deleted", old: "0", new: "1")
     }
 
     // MARK: - Times

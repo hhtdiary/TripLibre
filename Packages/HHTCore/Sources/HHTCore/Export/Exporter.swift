@@ -138,6 +138,8 @@ public final class Exporter {
 
     public func placesGeoJSON() throws -> Data {
         let stats = try store.placeStats()
+        var groups: [String: String] = [:]
+        for g in try store.placeGroups() { groups[g.id] = g.name }
         let feats = try store.places().map { p -> [String: Any] in
             let s = stats[p.id]
             return feature(["type": "Point", "coordinates": [p.coordinate.longitude, p.coordinate.latitude]],
@@ -145,7 +147,9 @@ public final class Exporter {
                             "category_custom": p.customCategory, "code": p.code, "unit": p.unit,
                             "radius_m": p.radius, "city": p.city, "country": p.country,
                             "visit_count": s?.visitCount, "total_dwell_h": s.map { $0.totalDwell / 3600 },
-                            "first_visit": Self.utc(s?.firstVisit), "last_visit": Self.utc(s?.lastVisit)])
+                            "first_visit": Self.utc(s?.firstVisit), "last_visit": Self.utc(s?.lastVisit),
+                            "group_id": p.groupID.flatMap { groups[$0] == nil ? nil : $0 },
+                            "group_name": p.groupID.flatMap { groups[$0] }])
         }
         return try JSONSerialization.data(withJSONObject: ["type": "FeatureCollection", "features": feats], options: [.prettyPrinted, .sortedKeys])
     }
@@ -203,6 +207,7 @@ public final class Exporter {
             "exported_at": Self.utc(Date()) ?? "",
             "range": range.map { ["start": Self.utc($0.start) ?? "", "end": Self.utc($0.end) ?? ""] } ?? NSNull(),
             "places": try rows("SELECT * FROM places"),
+            "place_groups": try rows("SELECT * FROM place_groups"),
             "visits": try rows("SELECT * FROM visits \(vw)", va),
             "trips": try rows("SELECT * FROM trips \(tw)", ta),
             "trip_segments": try rows("SELECT s.* FROM trip_segments s JOIN trips t ON t.id = s.trip_id \(tw.replacingOccurrences(of: "departure_ts", with: "t.departure_ts"))", ta),
@@ -251,8 +256,10 @@ public final class Exporter {
                 SELECT v.id AS visit_id, v.place_id, p.name AS place_name, p.category AS place_category,
                        p.category_custom AS place_category_custom, p.unit AS place_unit, v.place_status, v.arrival_ts, v.departure_ts, v.tz,
                        ROUND((COALESCE(v.departure_ts, strftime('%s','now')) - v.arrival_ts) / 60.0, 2) AS duration_min,
-                       v.lat, v.lon, v.purpose, v.auto_confidence, v.source, v.user_status, v.point_count, v.notes
+                       v.lat, v.lon, v.purpose, v.auto_confidence, v.source, v.user_status, v.point_count, v.notes,
+                       g.id AS place_group_id, g.name AS place_group_name
                 FROM visits v LEFT JOIN places p ON p.id = v.place_id
+                LEFT JOIN place_groups g ON g.id = p.group_id AND g.deleted = 0
                 \(vw.isEmpty ? "WHERE" : vw.replacingOccurrences(of: "arrival_ts", with: "v.arrival_ts") + " AND") v.deleted = 0
                 ORDER BY v.arrival_ts
                 """, va))
@@ -261,8 +268,10 @@ public final class Exporter {
                        p.country, p.favorite, p.source, p.merged_into, p.notes, p.created_at AS created_ts,
                        (SELECT COUNT(*) FROM visits v WHERE v.place_id = p.id AND v.deleted = 0) AS visit_count,
                        (SELECT MIN(arrival_ts) FROM visits v WHERE v.place_id = p.id AND v.deleted = 0) AS first_visit_ts,
-                       (SELECT MAX(arrival_ts) FROM visits v WHERE v.place_id = p.id AND v.deleted = 0) AS last_visit_ts
-                FROM places p WHERE p.deleted = 0 ORDER BY p.name
+                       (SELECT MAX(arrival_ts) FROM visits v WHERE v.place_id = p.id AND v.deleted = 0) AS last_visit_ts,
+                       g.id AS group_id, g.name AS group_name
+                FROM places p LEFT JOIN place_groups g ON g.id = p.group_id AND g.deleted = 0
+                WHERE p.deleted = 0 ORDER BY p.name
                 """))
             try write("flights.csv", try queryCSV("SELECT id AS flight_id, * FROM flights ORDER BY date"))
             try write("life_phases.csv", try queryCSV("SELECT * FROM life_phases ORDER BY start_date"))
@@ -307,7 +316,8 @@ public final class Exporter {
         trips.csv            one row per trip, HHTS-style (person_day_id = local date of departure, trip_seq within the day)
         trip_segments.csv    mode segments of multimodal trips (join on trip_id)
         visits.csv           stays / activities (join trips.origin_visit_id / destination_visit_id)
-        places.csv           personal place database (join *_place_id)
+        places.csv           personal place database (join *_place_id); group_id / group_name = the chain or brand
+                             you grouped it under, if any (visits.csv repeats them as place_group_*), for brand totals
         flights.csv          flights (optionally linked to trip_id)
         life_phases.csv      user-defined periods for comparisons
         stamps.csv           one-tap self-reports ("a stop happened around here, around now"); coarse location only;
