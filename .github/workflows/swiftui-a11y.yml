@@ -17,15 +17,50 @@ jobs:
   static-accessibility:
     name: a11y-check (SwiftUI source)
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      # a11y-check ships no prebuilt binary: Homebrew compiles it from source (~13 min). Pin a release and keep the
+      # built binary in the Actions cache, so only the first run per version / toolchain compiles. To upgrade, change
+      # both lines: REVISION is the commit the tag points at (`git rev-parse '<tag>^{commit}'`).
+      A11Y_CHECK_VERSION: "0.8.1"
+      A11Y_CHECK_REVISION: 3d706359f64bdefd28cdb05455b667a21c561016
     steps:
       - uses: actions/checkout@v7
-      # Source-level checks only: no iOS simulator, XCUITest, or runtime accessibility audit.
+      - name: Identify Swift toolchain
+        id: toolchain
+        run: echo "hash=$(swift --version 2>&1 | shasum -a 256 | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - name: Restore a11y-check
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.a11y-check
+          key: a11y-check-${{ env.A11Y_CHECK_VERSION }}-${{ runner.os }}-${{ runner.arch }}-swift-${{ steps.toolchain.outputs.hash }}
+      - name: Build a11y-check (cache miss only)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          src="$RUNNER_TEMP/a11y-check-src"
+          git clone --depth 1 --branch "$A11Y_CHECK_VERSION" \
+            https://github.com/cvs-health/ios-swiftui-accessibility-techniques.git "$src"
+          test "$(git -C "$src" rev-parse HEAD)" = "$A11Y_CHECK_REVISION" \
+            || { echo "::error::tag $A11Y_CHECK_VERSION no longer points at $A11Y_CHECK_REVISION"; exit 1; }
+          cd "$src/a11y-check"
+          ./generate-build-info.sh || echo "build info not stamped; --version reports 'unreleased'"
+          # same as the Homebrew formula: an older SDKROOT breaks swift-argument-parser on Swift 6.2
+          env -u SDKROOT swift build -c release --disable-sandbox
+          mkdir -p "$HOME/.a11y-check/bin"
+          cp .build/release/a11y-check "$HOME/.a11y-check/bin/"
+      # Saved right after building, so a run whose analysis fails still keeps the binary for the next one.
+      - name: Save a11y-check
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.a11y-check
+          key: ${{ steps.cache.outputs.cache-primary-key }}
       - name: Install a11y-check
         run: |
-          brew tap cvs-health/ios-swiftui-accessibility-techniques https://github.com/cvs-health/ios-swiftui-accessibility-techniques.git
-          env -u SDKROOT brew install --HEAD cvs-health/ios-swiftui-accessibility-techniques/a11y-check
-          a11y-check --version
+          echo "$HOME/.a11y-check/bin" >> "$GITHUB_PATH"
+          "$HOME/.a11y-check/bin/a11y-check" --version
+      # Source-level checks only: no iOS simulator, XCUITest, or runtime accessibility audit.
       - name: Analyze SwiftUI application source
         run: |
           a11y-check App --per-view --no-trend
