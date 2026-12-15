@@ -269,7 +269,8 @@ struct DayView: View {
     private var costPrompts: [CostPrompt] {
         let now = Date()
         guard !fixedDay, now.timeIntervalSince(day) < 7 * 86_400 else { return [] }
-        let skipped = Set(model.skippedCostPrompts)
+        // answered while a run holds the database: hidden now, saved when it commits (#138)
+        let skipped = Set(model.skippedCostPrompts).union(model.pendingAnswers)
         let trips = data.trips.filter { t in
             t.mode.usuallyPaid && t.arrival <= now && !data.paidIDs.contains(t.id) && !skipped.contains(t.id)
         }
@@ -374,7 +375,7 @@ struct DayView: View {
         // like the cost prompts: Today and the last 7 days only, while the stop is still remembered
         placeReviews = fixedDay || Date().timeIntervalSince(day) >= 7 * 86_400 ? []
             : PlaceReview.load(model.store, visits: data.visits, places: data.places, radius: recallRadius,
-                               skipped: Set(model.skippedPlaceReviews))
+                               skipped: Set(model.skippedPlaceReviews).union(model.pendingAnswers))
     }
 }
 
@@ -888,6 +889,8 @@ struct InferenceStatusBanner: View {
             parts.append(L("%@ elapsed", String(format: "%d:%02d", e / 60, e % 60)))
         }
         if model.rerunRequested { parts.append(L("another update queued")) }
+        // edits made meanwhile wait in the write queue instead of freezing the app (#138)
+        if model.queuedWrites > 0 { parts.append(L("your edits are saved when it finishes")) }
         return parts.joined(separator: " · ")
     }
 }

@@ -282,7 +282,7 @@ struct PlaceDetailView: View {
                 } header: { Text("Notes").toonSectionText() }
                 if draft != place {
                     Section {
-                        Button("Save changes") { model.perform { try model.edit.updatePlace(draft!) } }
+                        Button("Save changes") { if let d = draft { model.perform { try model.edit.updatePlace(d) } } }
                         Button("Discard", role: .cancel) { draft = place }
                     }
                 }

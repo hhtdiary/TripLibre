@@ -61,7 +61,7 @@ struct PlaceReviewCard: View {
                 ForEach(review.candidates.prefix(Self.shown)) { c in
                     let text = "\(c.place.displayName) · \(Fmt.distance(c.distance))"
                     Button {
-                        model.perform { try model.edit.setVisitPlace(review.id, placeID: c.id) }
+                        model.perform(answering: [review.id]) { try model.edit.setVisitPlace(review.id, placeID: c.id) }
                         saved += 1
                     } label: {
                         Label(text, systemImage: c.place.category?.symbol ?? "mappin")
@@ -72,7 +72,7 @@ struct PlaceReviewCard: View {
                     .accessibilityHint(L("Confirms this place for the stop"))
                 }
                 Button(L("None of these")) { // a11y-check:disable duplicate-button-label (also on the Visit screen, never beside it)
-                    model.perform { try model.edit.setVisitPlaceUnspecified(review.id) }
+                    model.perform(answering: [review.id]) { try model.edit.setVisitPlaceUnspecified(review.id) }
                     saved += 1
                 }
                 .buttonStyle(ToonButtonStyle(height: 34, fontSize: 13, shadow: 2))
@@ -97,9 +97,9 @@ struct PlaceReviewCard: View {
         .sheet(isPresented: $showPicker) {
             PlacePickerView(near: review.visit.coordinate) { choice in
                 switch choice {
-                case .existing(let id): model.perform { try model.edit.setVisitPlace(review.id, placeID: id) }
+                case .existing(let id): model.perform(answering: [review.id]) { try model.edit.setVisitPlace(review.id, placeID: id) }
                 case .new(let name, let cat, let custom):
-                    model.perform { try model.edit.createPlace(forVisit: review.id, name: name, category: cat, customCategory: custom) }
+                    model.perform(answering: [review.id]) { try model.edit.createPlace(forVisit: review.id, name: name, category: cat, customCategory: custom) }
                 }
             }
             .environmentObject(model)

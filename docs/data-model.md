@@ -4,6 +4,18 @@ One local SQLite database (`Application Support/HHT/travel.sqlite`, WAL mode). S
 tracked in `PRAGMA user_version`; migrations live in `Packages/HHTCore/Sources/HHTCore/Database/Schema.swift`
 and are append-only.
 
+**Connections** (`SQLiteConnection`): a file database has two handles. Reads outside a transaction use a query-only
+handle, so in WAL mode they see the last committed state without waiting for a writer. Writes use the read-write handle,
+serialized by a lock. An inference run holds that lock for its whole transaction, so code that must not wait for it
+does not take it directly:
+
+- New fixes go through `TravelStore.insertPointWithoutWaiting`: written at once if the handle is free, else held in
+  memory and flushed when the transaction ends.
+- User edits go through `TravelStore.writes` (`WriteQueue`, #138): run at once if the handle is free and nothing is
+  queued; else queued and run in submission order on a background thread when the handle frees up. The result is
+  delivered back on the main queue. In the app, `AppModel.perform` does this. Its closure may run off the main thread,
+  so copy any view state it needs into local constants first.
+
 **Conventions**
 
 - `*_ts`: UTC Unix seconds (REAL). `tz`: IANA time zone of the device when recorded (e.g. `America/New_York`).

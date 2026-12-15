@@ -302,7 +302,7 @@ struct AgentView: View {
     }
 
     private func answer(_ v: Visit, _ p: TripPurpose, stop: String) {
-        model.perform { try model.edit.setVisitPurpose(v.id, p) }
+        model.perform(answering: [v.id]) { try model.edit.setVisitPurpose(v.id, p) }
         answered.append(Recalled(id: v.id, stop: stop, purpose: p))
     }
 

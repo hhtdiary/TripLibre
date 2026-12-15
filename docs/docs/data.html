@@ -34,6 +34,17 @@ with stable IDs that join across every table.</p>
 </table></div>
 <p>The database is at <code>Library/Application Support/HHT/travel.sqlite</code> (WAL mode). The schema version is in
 <code>PRAGMA user_version</code>; migrations are append-only.</p>
+<p id="connections"><b>Connections.</b> <code>SQLiteConnection</code> opens a file database twice. Reads outside a
+transaction use a query-only handle, so in WAL mode they see the last committed state without waiting for a writer.
+Writes use the read-write handle, serialized by a lock. An inference run holds that lock for its whole transaction, so
+code that must not wait for it does not take it directly:</p>
+<ul>
+  <li>New fixes go through <code>TravelStore.insertPointWithoutWaiting</code>: written at once if the handle is free,
+    else held in memory and flushed when the transaction ends.</li>
+  <li>User edits go through <code>TravelStore.writes</code> (<code>WriteQueue</code>, #138): run at once if the handle is
+    free and nothing is queued; else queued and run in submission order on a background thread when it frees up. The
+    result is delivered back on the main queue.</li>
+</ul>
 
 <h2>Core tables</h2>
 <div class="table-wrap"><table>

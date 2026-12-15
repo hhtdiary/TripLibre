@@ -31,7 +31,8 @@ Implemented in `App/Location/LocationCollector.swift`.
   visit, on background relaunch and in the refresh task. Apart from arrival, these run only if raw points have arrived
   that no run has seen, or a tail is still unresolved; coming to the foreground uses the same check.
 - A fix is never held up by a running inference transaction: if the database is busy it is queued in memory and written
-  as soon as the transaction ends (`TravelStore.insertPointWithoutWaiting`).
+  as soon as the transaction ends (`TravelStore.insertPointWithoutWaiting`). User edits are queued the same way
+  (`TravelStore.writes`, #138; see [data-model.md](data-model.md)), so the app stays usable during a run.
 
 Permissions: Location **Always** (required for background), Motion & Fitness (optional but improves modes).
 The blue background-location indicator is disabled; iOS still shows the location arrow in the status bar.

@@ -15,7 +15,8 @@ public enum EditError: Error, LocalizedError {
 /// * marks the record `edited` / `manual` (locking it against reprocessing),
 /// * soft-deletes instead of hard-deleting,
 /// * writes field-level entries to `audit_log`.
-public final class EditService {
+/// Holds no state of its own, so it may be used from the write queue's thread (#138).
+public final class EditService: @unchecked Sendable {
     public let store: TravelStore
     public init(store: TravelStore) { self.store = store }
 

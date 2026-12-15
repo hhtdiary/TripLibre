@@ -125,6 +125,15 @@ Rules that keep user corrections safe:
 
 Tests assert: incremental == one-shot, repeated runs change nothing, edits survive full rebuilds, deleted stops stay deleted.
 
+**Edits made during a run** (#138). A run is one write transaction on a background thread, and it holds the database's
+write handle until it commits. User edits never wait for it on the main thread: they go through `TravelStore.writes`
+(`WriteQueue`). When the handle is free an edit is saved at once, as before. During a run it is queued and saved in
+order, each in its own transaction, the moment the run commits. That is when it used to be saved while the app sat
+frozen, so the result is the same. Meanwhile the question or cost prompt it answers is hidden, and the "Updating your
+diary…" banner says edits will be saved when the run finishes. Because a queued edit runs after the run, it lands on
+what the run produced. Rule 4 keeps visit IDs stable. If the run deleted the trip or visit an edit refers to, the edit
+fails with the usual error message.
+
 ## 7. Calibration against a real diary
 
 `hht-calibrate` replays raw points through this engine offline (batch or streaming), and `analysis/calibrate.py`

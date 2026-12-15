@@ -18,6 +18,11 @@ final class AppModel: ObservableObject {
     @Published private(set) var revision = 0
     @Published var errorMessage: String?
     @Published private(set) var isProcessing = false
+    /// Edits waiting for the write handle while an inference run holds it (#138); they are saved when it commits.
+    @Published private(set) var queuedWrites = 0
+    /// Trips and visits whose question was answered by an edit that is still queued: their prompt is hidden now,
+    /// not when the run ends, so the same question is never answered twice.
+    @Published private(set) var pendingAnswers: Set<String> = []
     /// A screen a widget tap asked for; the root view consumes it.
     @Published var route: AppRoute?
     private(set) var widgets: WidgetBridge!
@@ -82,6 +87,7 @@ final class AppModel: ObservableObject {
         }
         store.onDeferredPointFailure = { NSLog("HHT: failed to store queued point: \($0)") }
         widgets = WidgetBridge(model: self)
+        observeWrites()
     }
 
     /// A model over a throwaway database, so the tutorial can open the real Visit, Place and Trip screens on its
@@ -95,6 +101,12 @@ final class AppModel: ObservableObject {
         collector = Self.shared.collector
         motion = Self.shared.motion
         geocoder = PlaceGeocoder(store: sampleStore)
+        observeWrites()
+    }
+
+    private func observeWrites() {
+        // delivered on the main queue (the write queue's default callback queue)
+        store.writes.onPendingChange = { [weak self] n in MainActor.assumeIsolated { self?.queuedWrites = n } }
     }
 
     private var launched = false
@@ -249,23 +261,31 @@ final class AppModel: ObservableObject {
         var fix = collector.latestLocation.flatMap { $0.horizontalAccuracy >= 0 ? $0 : nil }
             .map { (Coordinate($0.coordinate.latitude, $0.coordinate.longitude), $0.horizontalAccuracy, $0.timestamp) }
         if fix == nil, let p = store.lastPoint() { fix = (p.coordinate, p.horizontalAccuracy ?? 100, p.timestamp) }
-        do {
-            let r = try edit.stampOnce(at: now, fix: fix?.0, fixAccuracy: fix?.1, fixTime: fix?.2)
-            lastStamp = r.stamp
-            lastStampRepeated = !r.isNew
-            guard r.isNew else { return }
-        } catch {
-            errorMessage = L("Couldn't save the stamp: %@", "\(error)")
-            return
+        let edit = self.edit
+        // during a run the stamp is queued (the time and fix are already taken), and confirmed once it is saved
+        store.writes.submit({ try edit.stampOnce(at: now, fix: fix?.0, fixAccuracy: fix?.1, fixTime: fix?.2) }) { [weak self] result in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                switch result {
+                case .success(let r):
+                    self.lastStamp = r.stamp
+                    self.lastStampRepeated = !r.isNew
+                    guard r.isNew else { return }
+                case .failure(let error):
+                    self.errorMessage = L("Couldn't save the stamp: %@", "\(error)")
+                    return
+                }
+                self.revision += 1
+                self.collector.noteStamp()
+                Task { await self.reprocess(from: now.addingTimeInterval(-self.engine.config.stampSearchWindow), to: now) }
+            }
         }
-        revision += 1
-        collector.noteStamp()
-        Task { await reprocess(from: now.addingTimeInterval(-engine.config.stampSearchWindow), to: now) }
     }
 
     func undoStamp(_ s: Stamp) {
         if lastStamp?.id == s.id { lastStamp = nil }
-        perform { try edit.deleteStamp(s.id) }
+        let edit = self.edit, id = s.id
+        perform { try edit.deleteStamp(id) }
         Task { await reprocess(from: s.timestamp.addingTimeInterval(-engine.config.stampSearchWindow), to: Date()) }
     }
 
@@ -277,7 +297,8 @@ final class AppModel: ObservableObject {
     var costCurrency: String { UserDefaults.standard.string(forKey: "costCurrency") ?? Expense.defaultCurrency }
 
     func saveCost(_ e: Expense) {
-        perform { try edit.saveExpense(e) }
+        let edit = self.edit
+        perform(answering: [e.tripID, e.visitID].compactMap { $0 }) { try edit.saveExpense(e) }
         UserDefaults.standard.set(e.currency, forKey: "costCurrency")
     }
 
@@ -301,13 +322,28 @@ final class AppModel: ObservableObject {
     }
 
     /// Run an edit; report errors; refresh views.
-    func perform(_ body: () throws -> Void) {
-        do {
-            try body()
-        } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? "\(error)"
+    ///
+    /// Never blocks the main thread (#138): while an inference run holds the write handle, the edit is queued and
+    /// saved, in order, the moment the run commits; views refresh then. When the database is free it runs at once,
+    /// as before. `body` may run on the write queue's thread, so it should only touch the store and edit services
+    /// and values it captured, not view state. `answering` names the trips/visits whose prompt this edit answers.
+    func perform(answering ids: [String] = [], _ body: @escaping () throws -> Void) {
+        let ids = Set(ids)
+        let ranNow = store.writes.submit(body) { [weak self] result in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if case .failure(let error) = result {
+                    self.errorMessage = (error as? LocalizedError)?.errorDescription ?? "\(error)"
+                }
+                self.pendingAnswers.subtract(ids)
+                self.revision += 1
+            }
         }
-        revision += 1
+        // queued: hide the prompts it answers right away (views re-read on the revision bump)
+        if !ranNow, !ids.isEmpty {
+            pendingAnswers.formUnion(ids)
+            revision += 1
+        }
     }
 
     func touch() { revision += 1 }
