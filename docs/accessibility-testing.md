@@ -17,8 +17,8 @@ never starts location collection, so runs are reproducible and never touch your 
 
 | Suite | What it covers |
 | --- | --- |
-| `CoreFlowTests` | Every tab opens and is announced as selected; trip and visit details open from the diary and close; the day navigation buttons have labels; Map › layers menu; Settings › Create export finishes and offers Share. |
-| `AccessibilityAuditTests` | `performAccessibilityAudit(for: .all)` on Today, a day with trips, Trip detail, Visit detail (also with its "Is this one of your places?" list, from two demo places in one building), Timeline, Map, Stats, Places, Settings and three steps of the sample-day tutorial. |
+| `CoreFlowTests` | Every tab opens and is announced as selected; trip and visit details open from the diary and close; Today's calendar has labels, pulls down into the month and picks a day; Timeline's calendar opens a day; a date range is tapped and dragged in Find trips; Map › layers menu; Settings › Create export finishes and offers Share. |
+| `AccessibilityAuditTests` | `performAccessibilityAudit(for: .all)` on Today (also with its calendar unfolded), a day with trips, Trip detail, Visit detail (also with its "Is this one of your places?" list, from two demo places in one building), Timeline (also with a day's summary open), Find trips, Map, Stats, Places, Settings and three steps of the sample-day tutorial. |
 | `TutorialFlowTests` | The sample-day tutorial (#114): first launch offers Try a demo and Skip for now; Settings › Replay tutorial walks all eight steps (select, name, category, purpose, mode, remove a phantom stop, limits, recap); Next fills in untouched steps; Skip leaves; the Today tip opens it once; nothing from the sample day is in the diary afterwards. |
 
 `testSpending` (Add a cost and Spending) is skipped for now: on CI (iOS 26.5) the Spending audit reports two contrast
@@ -47,7 +47,8 @@ Accepted findings live in `KnownIssue` in `UITests/AccessibilityAuditTests.swift
 | `behindKeyboard` | Add a cost | Rows under the on-screen keyboard (the sheet opens with the amount field focused), or within 24 pt above it, where the glass keyboard's edge blurs them: the audit measures the keys, and reads their captions as text with no element. |
 | `behindTabBar` | Today and other tab screens | Elements partly under the floating tab bar: the audit measures the bar's pixels and the smaller visible area. Matched by the element's frame reaching under the bar; text the bar cuts off is reported as clipped with no element. |
 | `fullWidthRowContrast` | Today, Settings, sheets | Contrast findings on text whose element is a whole `List`/`Form` row: section headers on the dot grid, and Pip's speech bubble on Today (a List row reports it with the mascot's frame). The audit samples the row and takes the dots (1.3:1 on butter) or the mascot for the text colour, so these findings come and go between runs. The text is `Toon.muted` on butter (6.6:1; 5.2:1 even on a dot) or `Toon.ink` on white. Smaller text elements are still checked. |
-| `listRowPushedOffScreen` | Today, Timeline, Settings, Trip/Visit detail, Add a cost | Dynamic Type / clipping findings on `List` text and button rows below the top third of the screen: as the audit enlarges the text they're pushed off screen and List removes them, so they can't be measured. The same rows pass when they sit higher up; these screens are checked at the largest size by hand (below). |
+| `listRowPushedOffScreen` | Today, Timeline, Find trips, Settings, Trip/Visit detail, Add a cost | Dynamic Type / clipping findings on `List` text and button rows below the top third of the screen: as the audit enlarges the text they're pushed off screen and List removes them, so they can't be measured. The same rows pass when they sit higher up; these screens are checked at the largest size by hand (below). |
+| `findTripsUnplacedContrast` | Find trips | One contrast finding reported with no element, so what it measured is unknown. It isn't the calendar: the same finding comes up with the date pickers it replaced. Findings that name an element still fail. |
 
 ### Dynamic Type and contrast
 
@@ -80,7 +81,11 @@ Xcode › Open Developer Tool › Accessibility Inspector).
 ### VoiceOver (Settings › Accessibility › VoiceOver)
 
 - [ ] Floating tab bar: each tab reads its name; the current one reads "Selected".
-- [ ] Today: Settings, Previous day, Choose day, Next day are named; Next day is dimmed on today.
+- [ ] Today's calendar: Previous week, the month title ("Shows the whole month") and Next week are named; each day reads
+      its date, trips and kinds of mode; the chosen day reads "Selected"; days to come are dimmed. Unfolded, the arrows
+      read Previous month and Next month, and choosing a day folds it again.
+- [ ] Timeline's calendar: double-tapping a day opens its summary under the week, with "Open day" reachable after it.
+- [ ] Find trips: the first day tapped starts the range ("Sets the first day"), the second ends it; no dragging needed.
 - [ ] "Stamp this moment" reads its hint; the Undo button after stamping is reachable.
 - [ ] A visit row reads place, times, duration and purpose as one item, then "Button"; double-tap opens it.
 - [ ] A trip row reads modes, times, duration and distance as one item; double-tap opens it. On a "Did I get that
