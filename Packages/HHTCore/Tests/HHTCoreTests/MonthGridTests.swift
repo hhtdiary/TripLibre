@@ -51,6 +51,13 @@ struct MonthGridTests {
         #expect(MonthGrid(containing: Self.day(2026, 9, 1), calendar: Self.calendar()).day(row: 4, column: 6) == Self.day(2026, 9, 30))
     }
 
+    @Test func onlyTheMonthsOwnCellsHaveADay() {
+        let g = MonthGrid(containing: Self.day(2026, 10, 1), calendar: Self.calendar())
+        #expect(g.ownDay(row: 3, column: 4) == Self.day(2026, 10, 22))
+        #expect(g.ownDay(row: 0, column: 0) == nil)   // September's
+        #expect(g.ownDay(row: 99, column: 0) == nil && g.ownDay(row: 0, column: -1) == nil && g.ownDay(row: 0, column: 7) == nil)
+    }
+
     @Test func tappingTwoDaysMakesARangeInEitherOrder() {
         var r = DayRangeSelection(Self.day(2026, 9, 1), Self.day(2026, 9, 3), calendar: Self.calendar())
         r.tap(Self.day(2026, 10, 15))

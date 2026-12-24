@@ -34,6 +34,13 @@ public struct MonthGrid: Equatable, Sendable {
         weeks.firstIndex { week in week.contains { calendar.isDate($0, inSameDayAs: day) } }
     }
 
+    /// The month's own day at a grid position; nil outside the grid and on the neighbouring months' cells (a tap there).
+    public func ownDay(row: Int, column: Int) -> Date? {
+        guard weeks.indices.contains(row), (0..<7).contains(column) else { return nil }
+        let d = weeks[row][column]
+        return contains(d) ? d : nil
+    }
+
     /// The month's own day at a grid position, clamped to the grid and to the month (a finger dragged past an edge).
     public func day(row: Int, column: Int) -> Date {
         let d = weeks[min(max(row, 0), weeks.count - 1)][min(max(column, 0), 6)]

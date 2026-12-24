@@ -85,6 +85,15 @@ final class CoreFlowTests: HHTUITestCase {
         XCTAssertTrue(summary.label.contains("3 days"), summary.label)
         first.press(forDuration: 0.05, thenDragTo: app.buttons.matching(NSPredicate(format: "identifier ENDSWITH '-14'")).firstMatch)
         XCTAssertTrue(summary.label.contains("3 days"), "dragging the first end past the last one: 12th to 14th; \(summary.label)")
+
+        // a day to come can't be chosen: tapping it leaves the range alone (none is shown on the last day of a month)
+        app.buttons["Next month"].tap()
+        let ahead = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'day-' AND enabled == NO")).firstMatch
+        if ahead.waitForExistence(timeout: 2) {
+            let before = summary.label
+            ahead.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            XCTAssertEqual(summary.label, before, "tapped \(ahead.label)")
+        }
     }
 
     func testMapLayersMenu() {

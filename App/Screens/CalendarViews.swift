@@ -592,9 +592,15 @@ struct RangeCalendar: View {
                 #if canImport(UIKit)
                 .overlay {
                     PaintSurface(canGrab: { p, size in
-                        let d = day(at: p, in: size, grid)
+                        guard let d = tappableDay(at: p, in: size, grid) else { return false }
                         return range.start != range.end && (d == range.start || d == range.end)
-                    }, onEvent: { event, p, size in paint(event, day(at: p, in: size, grid)) })
+                    }, onEvent: { event, p, size in
+                        if event == .tap {
+                            if let d = tappableDay(at: p, in: size, grid) { withAnimation(spring) { range.tap(d) } }
+                        } else {
+                            paint(event, day(at: p, in: size, grid))
+                        }
+                    })
                 }
                 #endif
             }
@@ -653,17 +659,28 @@ struct RangeCalendar: View {
         withAnimation(spring) { month = m }
     }
 
-    private func day(at p: CGPoint, in size: CGSize, _ grid: MonthGrid) -> Date {
+    private func cell(at p: CGPoint, in size: CGSize) -> (row: Int, column: Int) {
         let x = direction == .leftToRight ? p.x : size.width - p.x
-        return min(grid.day(row: Int((p.y / rowHeight).rounded(.down)), column: Int((x / max(1, size.width / 7)).rounded(.down))), today)
+        return (Int((p.y / rowHeight).rounded(.down)), Int((x / max(1, size.width / 7)).rounded(.down)))
+    }
+
+    /// The nearest day to a dragging finger: past the month's edge or today, the range stops there.
+    private func day(at p: CGPoint, in size: CGSize, _ grid: MonthGrid) -> Date {
+        let c = cell(at: p, in: size)
+        return min(grid.day(row: c.row, column: c.column), today)
+    }
+
+    /// The day right under a finger; nil on blank cells and days to come, which can't be chosen.
+    private func tappableDay(at p: CGPoint, in size: CGSize, _ grid: MonthGrid) -> Date? {
+        let c = cell(at: p, in: size)
+        return grid.ownDay(row: c.row, column: c.column).flatMap { $0 > today ? nil : $0 }
     }
 
     #if canImport(UIKit)
     private func paint(_ event: PaintSurface.Event, _ d: Date) {
         withAnimation(spring) {
             switch event {
-            case .tap:
-                range.tap(d)
+            case .tap: break   // needs the exact day, not the nearest one: see `tappableDay`
             case .began:
                 anchor = range.anchor(grabbing: d)
             case .moved:
