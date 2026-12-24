@@ -26,10 +26,26 @@ class HHTUITestCase: XCTestCase {
 
     /// Today → yesterday, waiting until inference has turned the demo points into diary rows.
     func showYesterday() {
-        let previous = app.buttons["Previous day"]
-        XCTAssertTrue(previous.waitForExistence(timeout: 10))
-        previous.tap()
+        chooseDay(daysAgo: 1)
         waitForSeededContent(tripRows.firstMatch, "yesterday's trips")
+    }
+
+    /// A day's button in whichever calendar is on screen.
+    func dayButton(daysAgo n: Int) -> XCUIElement {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return app.buttons["day-" + f.string(from: Calendar.current.date(byAdding: .day, value: -n, to: Date()) ?? Date())]
+    }
+
+    /// Picks a day on Today's calendar, unfolding the month (and earlier ones) when it isn't in the week on screen.
+    func chooseDay(daysAgo n: Int, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.buttons["calendarTitle"].waitForExistence(timeout: 10), "calendar on Today", file: file, line: line)
+        let day = dayButton(daysAgo: n)
+        if !day.exists && app.buttons["Previous week"].exists { app.buttons["calendarTitle"].tap() }
+        for _ in 0..<3 where !day.waitForExistence(timeout: 2) { app.buttons["Previous month"].tap() }
+        XCTAssertTrue(day.waitForExistence(timeout: 5), "\(n) days ago on the calendar", file: file, line: line)
+        day.tap()
     }
 
     /// Screens show their title at once but fill in only after the launch-time inference run turns the demo points
@@ -68,6 +84,10 @@ class HHTUITestCase: XCTestCase {
         for _ in 0..<10 where !element.exists || element.frame.maxY > limit {
             scrollDown()
         }
+        // Today's calendar stays put while the diary scrolls under it, and a tap there would land on the calendar
+        for _ in 0..<10 where element.exists && element.frame.minY < visibleTop {
+            scrollDown(by: -120)
+        }
         XCTAssertTrue(element.exists && element.frame.maxY <= limit, "couldn't scroll \(element) into view", file: file, line: line)
     }
 
@@ -78,11 +98,18 @@ class HHTUITestCase: XCTestCase {
         return (tabBar.exists ? tabBar.frame.minY - 12 : app.windows.firstMatch.frame.maxY) - 24
     }
 
-    /// Drags the content up by 250 pt, in the left margin: the middle of the day screen is a map, which would pan
+    /// Bottom of the calendar pinned above the diary on Today; the top of the screen anywhere else.
+    private var visibleTop: CGFloat {
+        guard app.buttons["calendarTitle"].exists else { return 0 }
+        let days = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'day-'"))
+        return days.firstMatch.exists ? days.firstMatch.frame.maxY + 32 : 0
+    }
+
+    /// Drags the content up by 250 pt (down, if negative), in the left margin: the middle of the day screen is a map, which would pan
     /// instead of scrolling. Holding at the end stops it there, so it doesn't fling on under the next tap.
-    private func scrollDown() {
-        let start = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: visibleBottom - 20))
-        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -250)), withVelocity: .slow,
+    private func scrollDown(by distance: CGFloat = 250) {
+        let start = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: visibleBottom - 20 + min(0, distance)))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -distance)), withVelocity: .slow,
                     thenHoldForDuration: 0.2)
     }
 

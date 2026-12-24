@@ -7,6 +7,13 @@ single summary, so release notes aren't kept anywhere else in the repository.
 
 ## Unreleased
 
+- **New calendars** (#139): the app's own calendars replace Apple's date pickers in three places. **Today** has a week
+  strip above the diary, with dots for how you travelled each day; pull it down for the whole month, swipe for another
+  week. It replaces the calendar sheet and the day arrows in the toolbar. **Timeline** opens with a month of stickers
+  (colour: main kind of mode, size: number of trips) with a summary under the week of the day you tap and filters by
+  kind of mode; it replaces the week bar chart. **Find trips** picks its dates by painting across a calendar, or by
+  tapping the first and last day. All three have VoiceOver labels, follow Reduce Motion and larger text, and
+  mirror for right-to-left languages.
 - **Brands for chain places** (#123): places of one chain (two McDonald's, several CVS) can be grouped under a brand
   to see the total time and visits across them, while each place keeps its own name, location and visits. Naming a
   new place, or renaming one, like a place you saved offers *Group under …?* (*Group with brand* / *Keep separate*);

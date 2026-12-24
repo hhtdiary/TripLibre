@@ -16,6 +16,14 @@ final class AccessibilityAuditTests: HHTUITestCase {
         try audit("Day with trips")
     }
 
+    func testTodayCalendarUnfolded() throws {
+        waitForNavigationTitle("Today")
+        waitForSeededContent(visitRows.firstMatch, "today's visit")
+        app.buttons["calendarTitle"].tap()
+        XCTAssertTrue(app.buttons["Previous month"].waitForExistence(timeout: 5))
+        try audit("Today")
+    }
+
     func testTripDetail() throws {
         showYesterday()
         reveal(tripRows.firstMatch)
@@ -84,7 +92,7 @@ final class AccessibilityAuditTests: HHTUITestCase {
         app.buttons["costSave"].tap()
         // a second cost on another day, so Spending draws its day-by-day chart as it does on any real diary
         waitForSheetToClose("Add a cost")
-        app.buttons["Previous day"].tap()
+        chooseDay(daysAgo: 2)
         reveal(add)
         add.tap()
         waitForNavigationTitle("Add a cost")
@@ -103,6 +111,18 @@ final class AccessibilityAuditTests: HHTUITestCase {
         waitForNavigationTitle("Timeline")
         waitForSeededContent(text(containing: " trips · "), "day rows")
         try audit("Timeline")
+        dayButton(daysAgo: 1).tap()
+        XCTAssertTrue(app.buttons["openDay"].waitForExistence(timeout: 5))
+        try audit("Timeline")
+    }
+
+    func testFindTrips() throws {
+        openTab("Timeline")
+        waitForNavigationTitle("Timeline")
+        waitForSeededContent(text(containing: " trips · "), "day rows")
+        text(containing: "Find trips").tap()
+        waitForNavigationTitle("Find trips")
+        try audit("Find trips")
     }
 
     func testMap() throws {
@@ -272,6 +292,11 @@ enum KnownIssue: String {
     /// on white. Smaller text elements are still checked.
     case fullWidthRowContrast
 
+    /// One contrast finding on Find trips that the audit reports without an element, so we can't tell what it measured.
+    /// It isn't the calendar: the same finding comes up with the date pickers that were there before (checked on
+    /// 3a21a0a). Findings that name an element still fail.
+    case findTripsUnplacedContrast
+
     /// Where things sit on screen when the audit runs.
     struct Layout {
         var screenWidth: CGFloat
@@ -282,7 +307,7 @@ enum KnownIssue: String {
         var tabBarTop: CGFloat?
     }
 
-    private static let listScreens: Set = ["Today", "Day with trips", "Timeline", "Settings", "Trip detail", "Visit detail",
+    private static let listScreens: Set = ["Today", "Day with trips", "Timeline", "Find trips", "Settings", "Trip detail", "Visit detail",
                                            "Add a cost"]
     private static let mapScreens: Set = ["Map", "Today", "Day with trips", "Trip detail", "Visit detail"]
     private static let sheetScreens: Set = ["Settings", "Trip detail", "Visit detail", "Add a cost"]
@@ -311,6 +336,9 @@ enum KnownIssue: String {
         if issue.element == nil, [.contrast, .elementDetection, .textClipped].contains(issue.auditType),
            mapScreens.contains(screen) || (issue.auditType == .contrast && sheetScreens.contains(screen)) {
             return .systemDrawnText
+        }
+        if screen == "Find trips", issue.auditType == .contrast, issue.element == nil {
+            return .findTripsUnplacedContrast
         }
         if let top = layout.tabBarTop,
            issue.element.map({ $0.frame.maxY > top }) ?? (issue.auditType == .textClipped) {

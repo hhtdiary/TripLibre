@@ -100,7 +100,6 @@ struct DayView: View {
     @State private var selectedTrip: IDBox?
     @State private var selectedVisit: IDBox?
     @State private var showSettings = false
-    @State private var showDatePicker = false
     @State private var reviewCount = 0
     @State private var costTarget: CostSheet?
     @State private var showSpending = false
@@ -110,6 +109,7 @@ struct DayView: View {
     /// The one-line "tap a stop, tap a trip" tip above the rows, until it's waved off or the tutorial is opened from it.
     @AppStorage("diaryTipDismissed") private var tipDismissed = false
     @State private var showTutorial = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
 
@@ -196,6 +196,9 @@ struct DayView: View {
         }
         .listSectionSpacing(.compact)
         .groupedList()
+        .contentMargins(.top, 2, for: .scrollContent)
+        // above the list, not in it: pulling it down must not scroll the diary
+        .safeAreaInset(edge: .top, spacing: 0) { DayCalendar(day: $day).padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 6) }
         .navigationTitle(isToday && !fixedDay ? L("Today") : Fmt.shortDay(day))
         .inlineTitle()
         .toolbar {
@@ -205,10 +208,11 @@ struct DayView: View {
                         .accessibilityLabel("Settings")
                 }
             }
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button { shift(-1) } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Previous day")
-                Button { showDatePicker = true } label: { Image(systemName: "calendar") }.accessibilityLabel("Choose day")
-                Button { shift(1) } label: { Image(systemName: "chevron.right") }.disabled(isToday).accessibilityLabel("Next day")
+            if !fixedDay && !isToday {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Back to today") { withAnimation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.28)) { day = Calendar.current.startOfDay(for: Date()) } }
+                        .confirmTint()
+                }
             }
         }
         .refreshable { await model.runInference() }
@@ -230,7 +234,6 @@ struct DayView: View {
             // the Stamp widget: back to today, where the confirmation and Undo show, then the same tap as the button
             day = Calendar.current.startOfDay(for: Date())
             showSettings = false
-            showDatePicker = false
             selectedTrip = nil
             selectedVisit = nil
             costTarget = nil
@@ -241,17 +244,6 @@ struct DayView: View {
         }
         // SettingsView sets its own title
         .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() }.environmentObject(model) } // a11y-check:disable missing-navigation-title
-        .sheet(isPresented: $showDatePicker) {
-            NavigationStack {
-                DatePicker("Day", selection: $day, in: ...Date(), displayedComponents: .date)
-                    .datePickerStyle(.graphical)
-                    .padding()
-                    .navigationTitle("Choose a day")
-                    .inlineTitle()
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showDatePicker = false }.confirmTint() } }
-            }
-            .presentationDetents([.medium])
-        }
         // the recall radius too: Settings changes it without an edit, and the place reviews depend on it
         .task(id: "\(model.revision)-\(day.timeIntervalSince1970)-\(recallRadius)") { reload() }
         .task(id: isToday) {
@@ -358,10 +350,6 @@ struct DayView: View {
         .foregroundStyle(Toon.ink)
         .padding(14)
         .toonCard(radius: 20)
-    }
-
-    private func shift(_ days: Int) {
-        if let d = Calendar.current.date(byAdding: .day, value: days, to: day), d <= Date() { day = Calendar.current.startOfDay(for: d) }
     }
 
     private func reload() {
