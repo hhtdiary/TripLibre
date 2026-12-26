@@ -1,9 +1,12 @@
 name: SwiftUI accessibility (a11y-check)
 
+# Skipped when only docs/ and Markdown files changed; keep the list in line with the `changes` job in ci.yml.
 on:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
   pull_request:
+    paths-ignore: ["docs/**", "**.md"]
   workflow_dispatch:
 
 permissions:

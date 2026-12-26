@@ -18,7 +18,8 @@ never starts location collection, so runs are reproducible and never touch your 
 | Suite | What it covers |
 | --- | --- |
 | `CoreFlowTests` | Every tab opens and is announced as selected; trip and visit details open from the diary and close; Today's calendar has labels, pulls down into the month and picks a day; Timeline's calendar opens a day; a date range is tapped and dragged in Find trips; Map › layers menu; Settings › Create export finishes and offers Share. |
-| `AccessibilityAuditTests` | `performAccessibilityAudit(for: .all)` on Today (also with its calendar unfolded), a day with trips, Trip detail, Visit detail (also with its "Is this one of your places?" list, from two demo places in one building), Timeline (also with a day's summary open), Find trips, Map, Stats, Places, Settings and three steps of the sample-day tutorial. |
+| `AccessibilityAuditTests` | `performAccessibilityAudit(for: .all)` on Today (also with its calendar unfolded), a day with trips, Trip detail, Visit detail (also with its "Is this one of your places?" list, from two demo places in one building), Timeline (also with a day's summary open), Find trips, Map, Stats, Places, Settings, the dialog (removing a visit, erasing all data) and three steps of the sample-day tutorial. |
+| `DialogFlowTests` | The app's own dialog (#139): removing a visit asks first, and Keep it or a tap outside leaves it alone; Erase all data has to be held; a message can follow a dialog; a new brand is named in one. |
 | `TutorialFlowTests` | The sample-day tutorial (#114): first launch offers Try a demo and Skip for now; Settings › Replay tutorial walks all eight steps (select, name, category, purpose, mode, remove a phantom stop, limits, recap); Next fills in untouched steps; Skip leaves; the Today tip opens it once; nothing from the sample day is in the diary afterwards. |
 
 `testSpending` (Add a cost and Spending) is skipped for now: on CI (iOS 26.5) the Spending audit reports two contrast
@@ -68,9 +69,11 @@ passing:
 
 ### CI
 
-Not in CI: the suite ran on GitHub's macOS runners for a while (#67), but there it was slow and flaky (demo inference
-timing out, audit findings that changed from run to run on unchanged screens, and an older iOS than the app is
-tuned on). Run `make ui-test` locally before merging UI changes.
+CI skips the macOS jobs (core tests, app build, a11y-check) when a change touches only `docs/` and Markdown files.
+
+The XCUITest suite is not in CI: it ran on GitHub's macOS runners for a while (#67), but there it was slow and flaky
+(demo inference timing out, audit findings that changed from run to run on unchanged screens, and an older iOS than
+the app is tuned on). Run `make ui-test` locally before merging UI changes.
 
 ## Manual checklist
 
@@ -92,6 +95,8 @@ Xcode › Open Developer Tool › Accessibility Inspector).
       right?" trip, swipe up/down offers the quick mode picks and "Confirm …" as actions.
 - [ ] Trip detail: mode picker, segment rows ("Set by you" / "Detected automatically"), Confirm, Split, Delete and
       Done are all reachable and named; delete asks for confirmation.
+- [ ] Dialogs: the title is read as a heading, nothing behind the card can be reached, the two-finger scrub closes it, and
+      the buttons are named. "Hold to erase" acts on the second double-tap ("Really erase?"), not the first.
 - [ ] Visit detail: Wrong place?, purpose, times, Save times, Confirm, Split and Remove are reachable and named.
 - [ ] Visit detail, "Is this one of your places?": each saved place reads its name, floor / unit, type and distance
       as one button; the current place reads "Selected"; None of these, New place…, Skip for now and Show saved
@@ -115,7 +120,7 @@ Xcode › Open Developer Tool › Accessibility Inspector).
 - [ ] Dynamic Type at the largest accessibility size (Settings › Accessibility › Display & Text Size › Larger Text):
       diary rows, trip/visit detail and Settings wrap instead of truncating essential text; nothing overlaps the tab bar.
 - [ ] Bold Text and Increase Contrast: text stays readable on the coloured stickers.
-- [ ] Reduce Motion: the mascot stops bobbing; tab switches don't spring.
+- [ ] Reduce Motion: the mascot stops bobbing; tab switches don't spring; dialogs fade instead of sliding up.
 - [ ] Touch targets: icon buttons (tab bar, toolbar, quick mode picks) are at least 44×44 pt — check with
       Accessibility Inspector's audit on a device.
 
