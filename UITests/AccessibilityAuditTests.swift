@@ -75,6 +75,28 @@ final class AccessibilityAuditTests: HHTUITestCase {
         try audit("Tutorial")
     }
 
+    /// The app's own dialog (issue #139), over the Visit sheet and as the hold-to-erase question in Settings.
+    func testDialog() throws {
+        showYesterday()
+        let row = visitRows.matching(NSPredicate(format: "label CONTAINS 'Dr. Lee' OR label CONTAINS 'Co-working'")).firstMatch
+        reveal(row)
+        row.tap()
+        waitForNavigationTitle("Visit")
+        reveal(app.buttons["This wasn't a stop"])
+        app.buttons["This wasn't a stop"].tap()
+        XCTAssertTrue(app.buttons["dialogCancel"].waitForExistence(timeout: 5))
+        try audit("Dialog")
+        app.buttons["dialogCancel"].tap()
+        XCTAssertTrue(app.buttons["dialogCancel"].waitForNonExistence(timeout: 5))
+        dismissSheet()
+        app.buttons["Settings"].tap()
+        waitForNavigationTitle("Settings")
+        reveal(app.buttons["Erase all data…"])
+        app.buttons["Erase all data…"].tap()
+        XCTAssertTrue(app.buttons["dialogCancel"].waitForExistence(timeout: 5))
+        try audit("Dialog")
+    }
+
     func testSpending() throws {
         // Skipped for now: on CI (iOS 26.5) the Spending audit reports two contrast failures on SwiftUI-made nodes
         // it can't name, plus Dynamic Type findings on the section labels, which we couldn't place (#67). The rest
@@ -264,7 +286,7 @@ enum KnownIssue: String {
     case underNavigationBar
 
     /// Text the system draws that isn't in our view hierarchy, so the audit reports it with no element: MapKit's
-    /// street and point-of-interest labels on the maps, and the dimmed screen behind a sheet.
+    /// street and point-of-interest labels on the maps, and the dimmed screen behind a sheet or the app's own dialog.
     case systemDrawnText
 
     /// Text and button rows of a `List` (Today, Timeline, Settings, Trip/Visit detail, the Add a cost form) in the
@@ -334,7 +356,7 @@ enum KnownIssue: String {
             return .underNavigationBar
         }
         if issue.element == nil, [.contrast, .elementDetection, .textClipped].contains(issue.auditType),
-           mapScreens.contains(screen) || (issue.auditType == .contrast && sheetScreens.contains(screen)) {
+           mapScreens.contains(screen) || screen == "Dialog" || (issue.auditType == .contrast && sheetScreens.contains(screen)) {
             return .systemDrawnText
         }
         if screen == "Find trips", issue.auditType == .contrast, issue.element == nil {

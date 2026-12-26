@@ -147,14 +147,12 @@ struct TripDetailView: View {
             } header: { Text("Details").toonSectionText() }
         }
         .groupedList()
-        .confirmationDialog("Remove this trip?", isPresented: $confirmDelete, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-            Button("Remove and join the visits before/after", role: .destructive) {
-                model.perform { try model.edit.deleteTrip(t.id) }
-                dismiss()
-            }
-        } message: {
-            Text("Use this for GPS jumps. The stay before and after become one visit. Raw data is kept.")
-        }
+        .toonDialog(L("Remove this trip?"), isPresented: $confirmDelete, symbol: "trash",
+                    message: L("Use this for GPS jumps. The stay before and after become one visit. Raw data is kept."),
+                    action: ToonDialogAction(title: L("Remove and join the visits before/after")) {
+                        model.perform { try model.edit.deleteTrip(t.id) }
+                        dismiss()
+                    }, cancel: L("Keep it"), join: .removing(t, from: origin.0, to: destination.0))
         .sheet(item: $costSheet) { c in CostEntrySheet(target: c.target, existing: c.existing).environmentObject(model) }
         .sheet(isPresented: $showSplit) { SplitTripSheet(trip: t).environmentObject(model) }
         .sheet(isPresented: $showModeChange) { ModeChangeSheet(trip: t).environmentObject(model) }
@@ -446,13 +444,13 @@ struct SegmentEditSheet: View {
                     .confirmTint()
                 }
             }
-            .confirmationDialog("Remove this segment?", isPresented: $confirmRemove, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-                Button("Remove", role: .destructive) {
-                    let id = segment.id
-                    model.perform { try model.edit.removeSegment(id) }
-                    dismiss()
-                }
-            }
+            .toonDialog(L("Remove this segment?"), isPresented: $confirmRemove, symbol: "trash",
+                        message: index > 0 ? L("Its time joins the segment before it.") : L("Its time joins the segment after it."),
+                        action: ToonDialogAction(title: L("Remove")) {
+                            let id = segment.id
+                            model.perform { try model.edit.removeSegment(id) }
+                            dismiss()
+                        }, cancel: L("Keep it"))
         }
     }
 }

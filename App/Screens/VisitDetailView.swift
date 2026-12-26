@@ -156,12 +156,12 @@ struct VisitDetailView: View {
                 }
             } header: { Text("Details").toonSectionText() }
         }
-        .confirmationDialog("Remove this visit?", isPresented: $confirmDelete, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-            Button("Remove and join the trips before/after", role: .destructive) {
-                model.perform { try model.edit.deleteVisit(v.id) }
-                dismiss()
-            }
-        } message: { Text("Use this for traffic lights, transfers or GPS noise that looked like a stop.") }
+        .toonDialog(L("Remove this visit?"), isPresented: $confirmDelete, symbol: "trash",
+                    message: L("Use this for traffic lights, transfers or GPS noise that looked like a stop."),
+                    action: ToonDialogAction(title: L("Remove and join the trips before/after")) {
+                        model.perform { try model.edit.deleteVisit(v.id) }
+                        dismiss()
+                    }, cancel: L("Keep it"), join: confirmDelete ? .removing(v, in: model.store) : nil)
         .sheet(isPresented: $showPlacePicker) {
             PlacePickerView(near: v.coordinate) { choice in
                 switch choice {

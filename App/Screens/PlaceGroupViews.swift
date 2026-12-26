@@ -131,22 +131,25 @@ struct PlaceBrandSection: View {
                 Menu {
                     ForEach(groups) { g in Button(g.name) { group(.join(groupID: g.id)) } }
                     Button { newBrand = PlaceGrouping.brandName(draft.name ?? "") } label: { Label(L("New brand…"), systemImage: "plus") }
-                } label: { Label(L("Add to a brand…"), systemImage: "square.stack.3d.up") }
+                } label: {
+                    Label(L("Add to a brand…"), systemImage: "square.stack.3d.up")
+                        .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle()) // the whole row opens the menu
+                }
+                // on the row, not the section: a section hands its modifiers to every row in it
+                .toonDialog(L("New brand"), isPresented: Binding(get: { newBrand != nil }, set: { if !$0 { newBrand = nil } }),
+                            symbol: "square.stack.3d.up", color: Toon.lime,
+                            action: ToonDialogAction(title: L("Create"), fill: Toon.lime, disabled: Place.cleanCustom(newBrand) == nil) {
+                                [name = Place.cleanCustom(newBrand)] in
+                                if let name { group(.create(name: name, placeIDs: [])) }
+                            }) {
+                    ToonDialogField(label: L("Brand name"), text: Binding(get: { newBrand ?? "" }, set: { newBrand = $0 }))
+                }
             }
         } header: { Text(L("Brand")).toonSectionText() } footer: {
             Text(L("Group places of one chain to see their total. Nothing is merged; each place keeps its own visits."))
                 .toonSectionText()
         }
         .task(id: "\(model.revision)|\(draft.name ?? "")") { load() }
-        .alert(L("New brand"), isPresented: Binding(get: { newBrand != nil }, set: { if !$0 { newBrand = nil } })) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-            TextField(L("Brand name"), text: Binding(get: { newBrand ?? "" }, set: { newBrand = $0 }))
-                .accessibilityLabel(L("Brand name"))
-            Button(L("Create")) {
-                if let name = Place.cleanCustom(newBrand) { group(.create(name: name, placeIDs: [])) }
-                newBrand = nil
-            }
-            Button("Cancel", role: .cancel) { newBrand = nil } // a11y-check:disable duplicate-button-label (each one is in a different sheet or screen)
-        }
     }
 
     /// Save the edited name with the grouping, in one go, so neither is lost.
@@ -230,13 +233,13 @@ struct PlaceGroupDetailView: View {
         .navigationTitle(group?.name ?? L("Brand"))
         .inlineTitle()
         .task(id: model.revision) { load() }
-        .confirmationDialog(L("Split %@ into separate places?", group?.name ?? ""), isPresented: $confirmSplit, // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-                            titleVisibility: .visible) {
-            Button(L("Split into separate places"), role: .destructive) { // a11y-check:disable duplicate-button-label (the dialog repeats the action it confirms)
-                model.perform { try model.edit.ungroup(groupID) }
-                dismiss()
-            }
-        }
+        .toonDialog(L("Split %@ into separate places?", group?.name ?? ""), isPresented: $confirmSplit,
+                    symbol: "square.stack.3d.up.slash",
+                    message: L("Each place keeps its own name, location and visits. Grouping only adds them up here."),
+                    action: ToonDialogAction(title: L("Split into separate places")) {
+                        model.perform { try model.edit.ungroup(groupID) }
+                        dismiss()
+                    }, cancel: L("Keep it"))
         .sheet(isPresented: $showAdd) {
             NavigationStack {
                 List(others) { p in

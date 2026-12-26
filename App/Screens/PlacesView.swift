@@ -98,13 +98,14 @@ struct PlacesView: View {
         .scrollDismissesKeyboard(.immediately)
         .background(ToonBackground())
         .navigationTitle("Places")
-        .confirmationDialog(pendingDelete.flatMap { $0.isNamed ? L("Delete %@?", $0.displayName) : nil } ?? L("Delete this place?"), // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-                            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-                            titleVisibility: .visible, presenting: pendingDelete) { p in
-            Button(L("Delete place and its %lld visits", stats[p.id]?.visitCount ?? 0), role: .destructive) { // a11y-check:disable duplicate-button-label (each one is in a different sheet or screen)
-                model.perform { try model.edit.deletePlace(p.id) }
-            }
-        } message: { _ in Text(L(PlaceDeletion.explanation)) }
+        .toonDialog(pendingDelete.flatMap { $0.isNamed ? L("Delete %@?", $0.displayName) : nil } ?? L("Delete this place?"),
+                    isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), symbol: "trash",
+                    message: L(PlaceDeletion.explanation),
+                    action: pendingDelete.map { p in
+                        ToonDialogAction(title: L("Delete place and its %lld visits", stats[p.id]?.visitCount ?? 0)) {
+                            model.perform { try model.edit.deletePlace(p.id) }
+                        }
+                    }, cancel: L("Keep it"))
         .task(id: model.revision) {
             places = (try? model.store.places()) ?? []
             stats = (try? model.store.placeStats()) ?? [:]
@@ -384,12 +385,12 @@ struct PlaceDetailView: View {
             loadedRevision = model.revision
             load()
         }
-        .confirmationDialog("Delete this place?", isPresented: $confirmDelete, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-            Button(L("Delete place and its %lld visits", visits.count), role: .destructive) { // a11y-check:disable duplicate-button-label (each one is in a different sheet or screen)
-                model.perform { try model.edit.deletePlace(placeID) }
-                dismiss()
-            }
-        } message: { Text(L(PlaceDeletion.explanation)) }
+        .toonDialog(place.flatMap { $0.isNamed ? L("Delete %@?", $0.displayName) : nil } ?? L("Delete this place?"),
+                    isPresented: $confirmDelete, symbol: "trash", message: L(PlaceDeletion.explanation),
+                    action: ToonDialogAction(title: L("Delete place and its %lld visits", visits.count)) {
+                        model.perform { try model.edit.deletePlace(placeID) }
+                        dismiss()
+                    }, cancel: L("Keep it"))
         .sheet(isPresented: $showMerge) {
             NavigationStack {
                 List(mergeCandidates) { c in
