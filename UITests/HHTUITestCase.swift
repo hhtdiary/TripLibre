@@ -84,6 +84,8 @@ class HHTUITestCase: XCTestCase {
         for _ in 0..<10 where !element.exists || element.frame.maxY > limit {
             scrollDown()
         }
+        // a List drops the rows it has scrolled past, so an element above the screen isn't found on the way down
+        for _ in 0..<20 where !element.exists { scrollUp() }
         // Today's calendar stays put while the diary scrolls under it, and a tap there would land on the calendar
         for _ in 0..<10 where element.exists && element.frame.minY < visibleTop {
             scrollDown(by: -120)

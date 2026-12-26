@@ -24,8 +24,8 @@ struct SettingsView: View {
     @State private var busy = false
     @State private var importKind: ImportKind?
     @State private var message: String?
+    @State private var messageFailed = false
     @State private var confirmErase = false
-    @State private var confirmErase2 = false
     @State private var confirmDeleteBackups = false
     @State private var dailySnapshotCount = 0
     @State private var filesBackupCount = 0
@@ -78,9 +78,20 @@ struct SettingsView: View {
             importKind = nil
             if case .success(let url) = result, let kind { runImport(kind, url) }
         }
-        .alert("Done", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-            Button("OK", role: .cancel) {}
-        } message: { Text(message ?? "") }
+        .toonDialog(messageFailed ? L("Something went wrong") : L("Done"),
+                    isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } }),
+                    symbol: messageFailed ? "exclamationmark.triangle" : "checkmark", color: messageFailed ? Toon.sun : Toon.lime,
+                    message: message, cancel: L("OK"))
+        .toonDialog(L("Delete all backups?"), isPresented: $confirmDeleteBackups, symbol: "trash",
+                    message: L("Every database snapshot, the daily ones kept inside the app and those in Files › TripLibre › Backups, will be permanently deleted. Your history in the app is not touched."),
+                    action: ToonDialogAction(title: L("Delete backups")) {
+                        do { try model.deleteBackups(); show(L("Backups deleted")) } catch { show("\(error)", failed: true) }
+                        countBackups()
+                    }, cancel: L("Keep it"))
+        .toonDialog(L("Erase everything?"), isPresented: $confirmErase, symbol: "exclamationmark.triangle", color: Toon.sun,
+                    message: L("Raw points, visits, trips, places, flights and edits will be permanently deleted from this iPhone. Backups are not touched; remove them with Delete backups."),
+                    action: ToonDialogAction(title: L("Hold to erase"), hold: true) { model.perform { try model.store.eraseAll() } },
+                    cancel: L("Keep it"))
         .fullScreenCover(isPresented: $showTutorial) { TutorialView { showTutorial = false } }
         .sheet(isPresented: $showTrackingHelp) { TrackingHelpView() }
     }
@@ -196,30 +207,24 @@ struct SettingsView: View {
     private var maintenanceSection: some View {
         Section {
             Button("Rebuild last 7 days from raw data") {
-                Task { await model.reprocess(from: Date().addingTimeInterval(-7 * 86_400), to: Date()); message = rebuildMessage }
+                Task { await model.reprocess(from: Date().addingTimeInterval(-7 * 86_400), to: Date()); show(rebuildMessage, failed: !model.isProcessing && model.inferenceFailure != nil) }
             }
             Button("Rebuild everything from raw data") {
-                Task { await model.reprocess(from: .distantPast, to: Date()); message = rebuildMessage }
+                Task { await model.reprocess(from: .distantPast, to: Date()); show(rebuildMessage, failed: !model.isProcessing && model.inferenceFailure != nil) }
             }
             Toggle("Daily backup", isOn: $autoBackup)
             Button("Back up database now") {
-                do { let u = try model.backupNow(); message = L("Saved %@ in Files › TripLibre › Backups", u.lastPathComponent) } catch { message = "\(error)" }
+                do { let u = try model.backupNow(); show(L("Saved %@ in Files › TripLibre › Backups", u.lastPathComponent)) } catch { show("\(error)", failed: true) }
                 countBackups()
             }
             if dailySnapshotCount > 0 {
                 Button("Copy daily snapshots to Files") {
-                    do { try model.copyDailySnapshotsToFiles(); message = L("Copied to Files › TripLibre › Backups") } catch { message = "\(error)" }
+                    do { try model.copyDailySnapshotsToFiles(); show(L("Copied to Files › TripLibre › Backups")) } catch { show("\(error)", failed: true) }
                     countBackups()
                 }
             }
             if dailySnapshotCount + filesBackupCount > 0 {
                 Button("Delete backups…", role: .destructive) { confirmDeleteBackups = true }
-                .confirmationDialog("Delete all backups?", isPresented: $confirmDeleteBackups, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-                    Button("Delete backups", role: .destructive) {
-                        do { try model.deleteBackups(); message = L("Backups deleted") } catch { message = "\(error)" }
-                        countBackups()
-                    }
-                } message: { Text("Every database snapshot, the daily ones kept inside the app and those in Files › TripLibre › Backups, will be permanently deleted. Your history in the app is not touched.") }
             }
             #if targetEnvironment(simulator)
             Button("Load demo data (simulator only)") {
@@ -233,13 +238,11 @@ struct SettingsView: View {
                 .toonSectionText()
         }
         .onAppear { countBackups() }
-        .confirmationDialog("Erase everything?", isPresented: $confirmErase, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-            Button("Erase all location history", role: .destructive) { confirmErase2 = true }
-        } message: { Text("Raw points, visits, trips, places, flights and edits will be permanently deleted from this iPhone. Backups are not touched; remove them with Delete backups.") }
-        .alert("Really erase?", isPresented: $confirmErase2) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-            Button("Erase", role: .destructive) { model.perform { try model.store.eraseAll() } }
-            Button("Cancel", role: .cancel) {}
-        }
+    }
+
+    private func show(_ text: String, failed: Bool = false) {
+        messageFailed = failed
+        message = text
     }
 
     private func countBackups() {
@@ -294,14 +297,14 @@ struct SettingsView: View {
             case .trips, .flights:
                 let text = try String(contentsOf: url, encoding: .utf8)
                 let r = kind == .trips ? try imp.importTrips(csv: text) : try imp.importFlights(csv: text)
-                message = L("Imported %lld, skipped %lld.", r.imported, r.skipped) + (r.messages.isEmpty ? "" : "\n" + r.messages.prefix(5).joined(separator: "\n"))
+                show(L("Imported %lld, skipped %lld.", r.imported, r.skipped) + (r.messages.isEmpty ? "" : "\n" + r.messages.prefix(5).joined(separator: "\n")))
                 model.touch()
             case .gpx:
                 let r = try imp.importGPX(Data(contentsOf: url))
                 if let s = r.start, let e = r.end {
                     Task { await model.reprocess(from: s, to: e) }
                 }
-                message = L("Imported %lld GPS points; visits and trips are being reconstructed.", r.count)
+                show(L("Imported %lld GPS points; visits and trips are being reconstructed.", r.count))
             }
         } catch {
             model.errorMessage = L("Import failed: %@", "\(error)")

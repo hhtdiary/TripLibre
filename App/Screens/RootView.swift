@@ -73,12 +73,8 @@ struct RootView: View {
         .tint(Toon.accentDeep)
         .fontDesign(.rounded)
         .preferredColorScheme(.light)
-        .alert("Something went wrong", isPresented: Binding(get: { model.errorMessage != nil }, // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-                                                          set: { if !$0 { model.errorMessage = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(model.errorMessage ?? "")
-        }
+        .toonDialog(L("Something went wrong"), isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } }),
+                    symbol: "exclamationmark.triangle", color: Toon.sun, message: model.errorMessage, cancel: L("OK"))
         .sheet(isPresented: Binding(get: { !onboarded }, set: { if !$0 { onboarded = true } })) {
             OnboardingView { onboarded = true }
                 .interactiveDismissDisabled()

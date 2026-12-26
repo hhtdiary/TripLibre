@@ -14,6 +14,11 @@ single summary, so release notes aren't kept anywhere else in the repository.
   kind of mode; it replaces the week bar chart. **Find trips** picks its dates by painting across a calendar, or by
   tapping the first and last day. All three have VoiceOver labels, follow Reduce Motion and larger text, and
   mirror for right-to-left languages.
+- **One dialog, the app's own** (#139): every system alert and confirmation is now a sticker card that springs up from
+  the bottom, with a way out always on it (also a tap outside or a pull down). Removing a visit or a trip shows what it
+  joins: the stretches before and after close up into one. *Erase all data* asks once and has to be held down, instead
+  of asking twice; with VoiceOver it asks again instead. Settings no longer titles a failed backup "Done". The cards
+  follow Reduce Motion, larger text and right-to-left languages.
 - **Brands for chain places** (#123): places of one chain (two McDonald's, several CVS) can be grouped under a brand
   to see the total time and visits across them, while each place keeps its own name, location and visits. Naming a
   new place, or renaming one, like a place you saved offers *Group under …?* (*Group with brand* / *Keep separate*);

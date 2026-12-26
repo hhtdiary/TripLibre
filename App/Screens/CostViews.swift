@@ -212,12 +212,12 @@ struct CostEntrySheet: View {
                     .confirmTint()
                 }
             }
-            .confirmationDialog("Remove this cost?", isPresented: $confirmDelete, titleVisibility: .visible) { // a11y-check:disable sheet-focus-return (iOS puts VoiceOver focus back on the trigger when it closes)
-                Button("Remove", role: .destructive) {
-                    if let e = existing { model.perform { try model.edit.deleteExpense(e.id) } }
-                    dismiss()
-                }
-            }
+            .toonDialog(L("Remove this cost?"), isPresented: $confirmDelete, symbol: "trash",
+                        message: existing.map { [Fmt.cost($0), $0.category.localizedLabel].joined(separator: " · ") },
+                        action: ToonDialogAction(title: L("Remove")) {
+                            if let e = existing { model.perform { try model.edit.deleteExpense(e.id) } }
+                            dismiss()
+                        }, cancel: L("Keep it"))
             .onChange(of: link) { _, _ in refreshSuggestions() }
             .onAppear(perform: setUp)
         }
