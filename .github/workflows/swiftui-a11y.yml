@@ -19,7 +19,7 @@ concurrency:
 jobs:
   static-accessibility:
     name: a11y-check (SwiftUI source)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       # a11y-check ships no prebuilt binary: Homebrew compiles it from source (~13 min). Pin a release and keep the
