@@ -10,10 +10,39 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # A new push to a PR replaces its run. Pushes to main each keep theirs: a docs-only one skips the macOS jobs, so it
+  # must not cancel the run that is still testing the code pushed before it.
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
+  # macOS runners can take a long time to start, so the jobs that need one are skipped when only docs/ and Markdown
+  # files changed. When in doubt (manual run, no usable diff) they run. Keep the list in line with swiftui-a11y.yml.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          files=""
+          if [[ "$EVENT" == pull_request ]]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD) || files=""
+          elif [[ "$EVENT" == push ]] && git fetch -q --depth=1 origin "$BEFORE"; then
+            files=$(git diff --name-only --no-renames "$BEFORE" HEAD) || files=""
+          fi
+          app=true
+          if [[ -n "$files" ]] && ! grep -qvE '^docs/|\.md$' <<<"$files"; then app=false; fi
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+
   lint:
     name: Lint (docs JS/CSS/HTML + a11y, Markdown, Python, Swift)
     runs-on: ubuntu-latest
@@ -71,6 +100,8 @@ jobs:
 
   core:
     name: Core tests + export contract
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -94,6 +125,8 @@ jobs:
 
   app:
     name: Build iOS app
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: macos-15
     timeout-minutes: 30
     steps:

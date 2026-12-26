@@ -181,10 +181,10 @@ make ui-test       # XCUITest flows + accessibility audits in the simulator (loc
 make ci            # what GitHub Actions runs (minus ui-test): lint + tests + app build + export→Python contract check
 ```
 
-CI (`.github/workflows/ci.yml`) runs on every push/PR on a macOS runner: Swift tests, an end-to-end check that the
+CI (`.github/workflows/ci.yml`) runs on every push/PR. On a macOS runner: Swift tests, an end-to-end check that the
 Python loader reads the app's real export (CSV and SQLite agree), a simulator build, a device build,
 and a check that `HHT.xcodeproj` matches `project.yml`. The XCUITest flows and accessibility audits (`make ui-test`) run
-locally only.
+locally only. Changes that touch only `docs/` and Markdown files skip the macOS jobs, here and in `swiftui-a11y.yml`.
 An Ubuntu job runs the linters, including SwiftLint (`.swiftlint.yml`: correctness and VoiceOver rules only; existing
 violations are recorded in `.swiftlint-baseline.json`, so only new ones fail) and SwiftFormat in check-only mode
 (`.swiftformat`: whitespace hygiene only). Install locally with `brew install swiftlint swiftformat`.

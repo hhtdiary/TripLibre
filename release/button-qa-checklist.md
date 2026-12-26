@@ -52,6 +52,11 @@ backed up (Settings › Back up database now, then copy the backup off the phone
 - [ ] Activity and Notes, *Looks right*
 - [ ] *This wasn't a stop* → *Remove and join the trips before/after*
 
+## Dialogs
+
+- [ ] Each one closes with its *Keep it* / *Cancel* / *OK*, a tap outside and a pull down, and nothing changes
+- [ ] Remove a visit or a trip: the bar shows the right times before and after, and closes up on confirming
+
 ## Costs
 
 - [ ] Add a cost: amount field, category, *For* (trip/visit) stays selected, *When*, *Currency* / *More currencies*
@@ -95,7 +100,8 @@ backed up (Settings › Back up database now, then copy the backup off the phone
 - [ ] *Back up database now* (file appears in Files › TripLibre › Backups)
 - [ ] *Rebuild last 7 days from raw data*, *Rebuild everything from raw data* (corrections survive)
 - [ ] Experimental › *Diary agent* toggle shows/hides its tab; *Ask your diary*, *Send*, *Open this day in the diary*
-- [ ] *Erase all data…* → both confirmations → *Erase* (last; on a backed-up phone)
+- [ ] *Erase all data…* → *Keep it* changes nothing; letting go of *Hold to erase* early changes nothing; holding it
+      erases (last; on a backed-up phone)
 - [ ] *Load demo data (simulator only)* is **absent** in the Release build
 
 ## Widgets and links

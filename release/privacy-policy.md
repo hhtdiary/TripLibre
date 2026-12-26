@@ -50,7 +50,7 @@ you share it with.
 
 - **Stop recording** any time in *Settings › Record location*, or revoke location or motion access in iOS Settings.
 - **Edit or delete** any visit, trip or place.
-- **Erase all data** in Settings (two confirmations) removes every record from the database. Backups and exports in
+- **Erase all data** in Settings (it asks you to confirm) removes every record from the database. Backups and exports in
   Files are left for you to delete.
 - **Delete the app** to remove everything in its storage at once.
 
