@@ -39,6 +39,8 @@ def main(path: str) -> None:
     if len(csv.stamps):
         assert set(csv.stamps["stamp_id"]) == set(db.stamps["stamp_id"]), "stamp ids differ between CSV and SQLite"
         assert set(csv.stamps["visit_id"].dropna()) <= visit_ids, "stamps reference unknown visits"
+        assert csv.stamps.set_index("stamp_id")["source"].to_dict() == db.stamps.set_index("stamp_id")["source"].to_dict(), \
+            "stamp sources differ between CSV and SQLite"
     # costs: same rows in both, and a linked cost points at an exported trip or visit
     assert len(csv.expenses) == len(db.expenses), f"CSV has {len(csv.expenses)} costs, SQLite {len(db.expenses)}"
     if len(csv.expenses):

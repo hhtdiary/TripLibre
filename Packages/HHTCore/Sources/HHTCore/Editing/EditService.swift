@@ -786,6 +786,33 @@ public final class EditService: @unchecked Sendable {
         return (try addStamp(at: time, fix: fix, fixAccuracy: fixAccuracy, fixTime: fixTime), true)
     }
 
+    /// A watch stamp that took longer than this to arrive gets no location: the watch and the iPhone may have been apart
+    /// at the tap, and then the iPhone's position says nothing about where it was made.
+    public static let watchFixWindow: TimeInterval = 60
+
+    /// Save a stamp tapped on the Apple Watch (issue #98), under the ID the watch gave it. A stamp already here, even one
+    /// removed since, is returned untouched, so the watch can resend until it hears back. Unlike `stampOnce`, a stamp
+    /// made seconds away on the iPhone doesn't absorb it: the watch drops its own double taps before sending.
+    ///
+    /// Like the iPhone's own stamps it keeps a coarse location, from the newest fix no later than the tap: `fix` (what the
+    /// OS has at hand) or the last recorded point.
+    public func receiveWatchStamp(id: String, at time: Date, timeZone: String?, receivedAt: Date,
+                                  fix: (coordinate: Coordinate, accuracy: Double?, time: Date)? = nil) throws -> (stamp: Stamp, isNew: Bool) {
+        if let known = try store.stamp(id) { return (known, false) }
+        var best: (coordinate: Coordinate, accuracy: Double?, time: Date)?
+        if receivedAt.timeIntervalSince(time) <= Self.watchFixWindow {
+            best = try store.lastPoint(before: time).map { ($0.coordinate, $0.horizontalAccuracy ?? 100, $0.timestamp) }
+            if let fix, fix.time <= time, fix.time > best?.time ?? .distantPast { best = fix }
+        }
+        let s = Stamp.make(id: id, at: time, fix: best?.coordinate, fixAccuracy: best?.accuracy, fixTime: best?.time,
+                           timeZone: timeZone, source: .appleWatch)
+        try db.transaction {
+            try store.insertStamp(s)
+            try store.audit("stamp", s.id, "create", field: "ts", new: iso(s.timestamp))
+        }
+        return (s, true)
+    }
+
     /// Withdraw a stamp (soft delete); the stop it alone produced disappears on the next run over that time.
     public func deleteStamp(_ stampID: String) throws {
         guard try store.stamp(stampID) != nil else { throw EditError.notFound("stamp \(stampID)") }

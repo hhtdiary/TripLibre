@@ -127,6 +127,11 @@ public final class TravelStore: @unchecked Sendable {
         (try? db.query("SELECT * FROM raw_location_points ORDER BY ts DESC, id DESC LIMIT 1").first.map(Self.point)) ?? nil
     }
 
+    /// The newest point recorded no later than `time`.
+    public func lastPoint(before time: Date) throws -> RawPoint? {
+        try db.query("SELECT * FROM raw_location_points WHERE ts <= ? ORDER BY ts DESC, id DESC LIMIT 1", time).first.map(Self.point)
+    }
+
     static func point(_ r: Row) -> RawPoint {
         RawPoint(id: r.int("id").map(Int64.init), timestamp: r.date("ts") ?? Date(),
                  coordinate: Coordinate(r.double("lat") ?? 0, r.double("lon") ?? 0),
@@ -593,9 +598,9 @@ public final class TravelStore: @unchecked Sendable {
     public func insertStamp(_ s: Stamp) throws {
         try db.run("""
             INSERT INTO stamps(id, ts, lat, lon, uncertainty_m, fix_accuracy_m, fix_age_s, visit_id, note, tz, deleted,
-                created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+                source, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, s.id, s.timestamp, s.coordinate?.latitude, s.coordinate?.longitude, s.uncertainty, s.fixAccuracy,
-            s.fixAge, s.visitID, s.note, s.timeZone, s.deleted, s.createdAt, s.updatedAt)
+            s.fixAge, s.visitID, s.note, s.timeZone, s.deleted, s.source.rawValue, s.createdAt, s.updatedAt)
     }
 
     public func stamp(_ id: String) throws -> Stamp? {
@@ -626,6 +631,7 @@ public final class TravelStore: @unchecked Sendable {
                      uncertainty: r.double("uncertainty_m"), fixAccuracy: r.double("fix_accuracy_m"),
                      fixAge: r.double("fix_age_s"), visitID: r.string("visit_id"), note: r.string("note"),
                      timeZone: r.string("tz"), deleted: r.bool("deleted"),
+                     source: r.string("source").flatMap(StampSource.init(rawValue:)) ?? .iPhone,
                      createdAt: r.date("created_at") ?? Date(), updatedAt: r.date("updated_at") ?? Date())
     }
 

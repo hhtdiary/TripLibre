@@ -56,7 +56,7 @@ code that must not wait for it does not take it directly:</p>
   <tr><td><code>trips</code></td><td>Movement between visits</td><td><code>id, origin_visit_id, destination_visit_id, departure_ts, arrival_ts, distance_m, mode_auto, mode_user, purpose, route_polyline</code></td></tr>
   <tr><td><code>trip_segments</code></td><td>Mode segment inside a trip</td><td><code>trip_id, seq, start_ts, end_ts, mode_auto, mode_user, distance_m</code></td></tr>
   <tr><td><code>flights</code></td><td>Flight</td><td><code>trip_id, date, origin_code, destination_code, airline, flight_number, distance_m</code></td></tr>
-  <tr><td><code>stamps</code></td><td>One-tap self-report (schema v3)</td><td><code>id, ts, lat, lon</code> (coarse, ≈ 110 m), <code>uncertainty_m, fix_accuracy_m, fix_age_s, visit_id</code> (set by inference; NULL = unmatched), <code>note, deleted</code></td></tr>
+  <tr><td><code>stamps</code></td><td>One-tap self-report (schema v3)</td><td><code>id, ts, lat, lon</code> (coarse, ≈ 110 m), <code>uncertainty_m, fix_accuracy_m, fix_age_s, visit_id</code> (set by inference; NULL = unmatched), <code>note, deleted, source</code> (<code>iphone</code> or <code>apple_watch</code>, schema v11)</td></tr>
   <tr><td><code>life_phases</code></td><td>Named date range</td><td><code>name, kind, start_date, end_date</code></td></tr>
   <tr><td><code>audit_log</code></td><td>Correction</td><td><code>ts, entity_type, entity_id, action, field, old_value, new_value</code></td></tr>
 </table></div>

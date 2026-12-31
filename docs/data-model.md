@@ -136,7 +136,9 @@ One row per tap of *Stamp this moment*: "something worth recording happened arou
 `id, ts, lat, lon` (coarse: rounded to 3 decimals ≈ 110 m; NULL when there was no fix ≤ 10 min old),
 `uncertainty_m` (radius the stop is believed to lie within), `fix_accuracy_m, fix_age_s` (the fix the location came from),
 `visit_id` (set by inference: the visit that accounts for the stamp; NULL = unmatched; no foreign key because auto visits
-are replaced by deletion), `note, tz, deleted, created_at, updated_at`.
+are replaced by deletion), `note, tz, deleted, created_at, updated_at`,
+`source` (schema v11: `iphone|apple_watch`, the device it was tapped on). `ts` is always the tap; `created_at` is when the
+iPhone saved it, which for a watch stamp made out of reach of the iPhone can be much later.
 The coordinate is never treated as the stop's true position; see [inference.md §8](inference.md#8-self-reported-stamps).
 
 ### expenses  (schema v6; costs, issue #17)
@@ -180,7 +182,7 @@ Note that `travel.sqlite` in an export is always the complete database, whatever
 the person-day), OD place ids/names/categories/coordinates, UTC and local times, `travel_time_min`, `distance_m`,
 `mode`, `mode_group`, `mode_auto`, `mode_confidence`, `mode_user`, `n_segments`, `segment_modes` (`walk|subway|walk`),
 `purpose`, `has_gap`, provenance. Every other CSV joins on the same IDs. `stamps.csv` lists the non-deleted stamps
-(`stamp_id, ts, time_utc, tz, lat, lon, uncertainty_m, fix_accuracy_m, fix_age_s, visit_id, note`; `visit_id` is empty
-unless it points at an exported visit); `analysis/hht.py` loads it as `d.stamps`. `expenses.csv` lists the non-deleted
+(`stamp_id, ts, time_utc, tz, lat, lon, uncertainty_m, fix_accuracy_m, fix_age_s, visit_id, note, source,
+recorded_ts, recorded_utc`; `visit_id` is empty unless it points at an exported visit; `recorded_*` is `created_at`); `analysis/hht.py` loads it as `d.stamps`. `expenses.csv` lists the non-deleted
 costs (`expense_id, ts, time_utc, tz, amount, currency, category, trip_id, visit_id, note`; ids empty unless they point
 at an exported trip or visit), loaded as `d.expenses`. `*_ts` columns are accompanied by `*_utc` ISO strings.

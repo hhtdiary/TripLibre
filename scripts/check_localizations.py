@@ -14,7 +14,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOGS = [ROOT / "App/Localizable.xcstrings", ROOT / "App/InfoPlist.xcstrings"]
+CATALOGS = [ROOT / "App/Localizable.xcstrings", ROOT / "App/InfoPlist.xcstrings",
+            ROOT / "Watch/Localizable.xcstrings"]
 LANGUAGES = ["zh-Hans", "zh-Hant", "fr", "de", "es", "pt", "ru", "ar", "ja", "ko"]
 # CLDR plural categories the app provides for each language (integers only).
 PLURALS = {

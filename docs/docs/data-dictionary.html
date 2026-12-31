@@ -158,9 +158,11 @@ IATA or station code; <code>unit</code> the floor, unit or suite the user typed.
 row, coordinates and visits either way.</p>
 
 <h3>stamps.csv</h3>
-<p><code>stamp_id, ts, time_utc, tz, lat, lon, uncertainty_m, fix_accuracy_m, fix_age_s, visit_id, note</code>.
-<code>lat</code>/<code>lon</code> are rounded to 3 decimals and empty if there was no fix in the last 10 minutes.
-<code>visit_id</code> is the visit inference attached the stamp to, empty if none.</p>
+<p><code>stamp_id, ts, time_utc, tz, lat, lon, uncertainty_m, fix_accuracy_m, fix_age_s, visit_id, note, source, recorded_ts,
+recorded_utc</code>. <code>lat</code>/<code>lon</code> are rounded to 3 decimals and empty if there was no fix in the last 10 minutes.
+<code>visit_id</code> is the visit inference attached the stamp to, empty if none. <code>source</code> (schema v11) is
+<code>iphone</code> or <code>apple_watch</code>. <code>time_utc</code> is always the tap; <code>recorded_utc</code> is
+when the iPhone saved it, which can be much later for a watch stamp made while the iPhone was out of reach.</p>
 
 <h3>expenses.csv</h3>
 <p><code>expense_id, ts, time_utc, tz, amount, currency, category, trip_id, visit_id, note</code>. One row per cost the
@@ -251,7 +253,7 @@ run that the CSV and SQLite versions of one export agree. More helpers are on th
     and written to <code>data.json</code> and <code>README.txt</code> in every export.</li>
   <li>Migrations only ever add (<code>Schema.swift</code>). Columns and codes are not renamed or removed, so code written
     for an older export keeps working.</li>
-  <li>History: v1 initial schema · v2 places can be deleted · v3 stamps · v4 more place categories · v5 custom place types · v6 costs · v7 visit place status and place floor / unit (saved places nearby).</li>
+  <li>History: v1 initial schema · v2 places can be deleted · v3 stamps · v4 more place categories · v5 custom place types · v6 costs · v7 visit place status and place floor / unit (saved places nearby) · v8 postal places · v9 airport list removed · v10 brand groups · v11 stamp source.</li>
   <li>A formal, machine-readable schema file for exports is <span class="status planned">Planned</span>.</li>
 </ul>
 

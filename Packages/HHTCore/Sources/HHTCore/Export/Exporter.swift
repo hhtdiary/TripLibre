@@ -277,7 +277,8 @@ public final class Exporter {
             try write("life_phases.csv", try queryCSV("SELECT * FROM life_phases ORDER BY start_date"))
             try write("stamps.csv", try queryCSV("""
                 SELECT s.id AS stamp_id, s.ts, s.tz, s.lat, s.lon, s.uncertainty_m, s.fix_accuracy_m, s.fix_age_s,
-                       CASE WHEN v.id IS NULL THEN NULL ELSE s.visit_id END AS visit_id, s.note
+                       CASE WHEN v.id IS NULL THEN NULL ELSE s.visit_id END AS visit_id, s.note,
+                       s.source, s.created_at AS recorded_ts
                 FROM stamps s LEFT JOIN visits v ON v.id = s.visit_id AND v.deleted = 0\(vIn)
                 \(pw.isEmpty ? "WHERE" : pw.replacingOccurrences(of: "ts", with: "s.ts") + " AND") s.deleted = 0
                 ORDER BY s.ts
@@ -321,7 +322,8 @@ public final class Exporter {
         flights.csv          flights (optionally linked to trip_id)
         life_phases.csv      user-defined periods for comparisons
         stamps.csv           one-tap self-reports ("a stop happened around here, around now"); coarse location only;
-                             visit_id = the visit inference attached it to, empty if unmatched
+                             visit_id = the visit inference attached it to, empty if unmatched; source = iphone or
+                             apple_watch; recorded_* = when the iPhone saved it (later than the tap if the watch was offline)
         expenses.csv         costs you entered (amount + ISO 4217 currency, never converted), on a trip_id, a visit_id,
                              or neither (a cost on that day); amount 0 = free
         audit_log.csv        every user correction (old → new)

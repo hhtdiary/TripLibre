@@ -45,10 +45,14 @@ final class WidgetBridge {
 
     func publish() {
         pending?.cancel()
-        guard let model, let url = Self.snapshotURL else { return }
+        guard let model else { return }
         do {
             let snap = try WidgetSnapshot.build(store: model.store, tracking: tracking(model.collector),
                                                 diaryUpdatedAt: model.engine.lastRunAt, usesMetric: Fmt.usesMetric)
+            #if os(iOS)
+            model.watch?.publish(snap)
+            #endif
+            guard let url = Self.snapshotURL else { return }
             let previous = last ?? WidgetSnapshot.read(from: url)
             // rewrite at least hourly so the widget's "updated" time stays honest
             if let previous, previous.sameContent(as: snap), snap.generatedAt.timeIntervalSince(previous.generatedAt) < 3600 {
@@ -64,7 +68,7 @@ final class WidgetBridge {
         }
     }
 
-    private func tracking(_ c: LocationCollector) -> WidgetSnapshot.Tracking {
+    func tracking(_ c: LocationCollector) -> WidgetSnapshot.Tracking {
         guard c.isEnabled else { return .paused }
         switch c.authorization {
         case .authorizedAlways: return .recording

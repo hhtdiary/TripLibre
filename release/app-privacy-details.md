@@ -38,12 +38,13 @@ App Store Connect won't ask on every upload.
 
 ## Privacy manifest (added)
 
-Both bundles now ship a manifest, and the build copies them into the `.app` and the widget `.appex`:
+Every bundle ships a manifest, and the build copies them into the `.app`, the widget `.appex` and the watch app:
 
 | Target | File | Declares |
 |---|---|---|
 | App | `App/Support/PrivacyInfo.xcprivacy` | No tracking, no tracking domains, no collected data; `NSPrivacyAccessedAPICategoryUserDefaults` with reason `CA92.1` (the app's own settings) |
 | Widgets | `Widgets/PrivacyInfo.xcprivacy` | No tracking, no collected data, no required-reason APIs (the widgets only read the App Group summary file) |
+| Apple Watch app | `Watch/PrivacyInfo.xcprivacy` | No tracking, no collected data, no required-reason APIs (stamp times wait in its own container and go only to the user's iPhone) |
 
 Checked on 2026-10-25: no other required-reason API is used in `App/`, `Widgets/` or `Packages/HHTCore/Sources`
 (no file timestamp keys, `systemUptime`, disk space or keyboard APIs; backups are pruned by file name, not date).

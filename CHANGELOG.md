@@ -7,6 +7,12 @@ single summary, so release notes aren't kept anywhere else in the repository.
 
 ## Unreleased
 
+- **Apple Watch app** (#98, phase 1; not yet tested on a physical watch): one button stamps the moment from the wrist.
+  The stamp is saved on the watch first and sent to the iPhone when it can be, so it also works with the iPhone out of
+  reach. The watch says where it is: *Saved on Watch*, *Synced to iPhone* (only once the iPhone's database has it) or
+  *Not synced*, and shows the iPhone's last reported tracking status with its time. Resends never make a second stamp.
+  Schema v11 adds `stamps.source` (`iphone` or `apple_watch`); `stamps.csv` gains `source`, `recorded_ts` and
+  `recorded_utc` after the existing columns. The watch app collects no location or motion data.
 - **New calendars** (#139): the app's own calendars replace Apple's date pickers in three places. **Today** has a week
   strip above the diary, with dots for how you travelled each day; pull it down for the whole month, swipe for another
   week. It replaces the calendar sheet and the day arrows in the toolbar. **Timeline** opens with a month of stickers

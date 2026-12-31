@@ -149,6 +149,9 @@ overriding it. Code: `Inference/StampAnchoring.swift`; thresholds in `InferenceC
 **What a stamp stores.** The tap time, and only a coarse location: the latest fix rounded to 3 decimals (≈ 110 m)
 with an uncertainty radius = fix accuracy + half a rounding cell (≈ 70 m) + 1.4 m/s × fix age. A fix older than
 10 min is not used; the stamp is then saved with its time only. Poor GPS just makes the radius larger.
+A stamp from the Apple Watch (`source = 'apple_watch'`) keeps the watch's tap time and is treated the same, but gets a
+location only if it reached the iPhone within `EditService.watchFixWindow` [60 s]: after that the two may have been apart.
+The iPhone then reprocesses the time around the tap, however long ago it was.
 
 **How inference uses it** (after stays are detected and merged, before they are resolved to visits):
 

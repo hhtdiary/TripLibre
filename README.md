@@ -61,6 +61,7 @@ The original product brief is in [`design/`](design/personal_travel_tracker_clau
 | Visits, trips, mode segments and named places, rebuilt deterministically | ✅ Available |
 | One- or two-tap corrections, locked against rebuilds, with an audit log | ✅ Available |
 | Self-reported stamps for very short stops | ✅ Available |
+| Apple Watch app: one-tap stamp with offline sync ([#98](https://github.com/hhtdiary/TripLibre/issues/98)) | 📋 Planned (built, awaiting tests on a physical watch) |
 | Stats (mode share, radius of gyration, tours…), flights, life phases, widgets | ✅ Available |
 | Export to CSV, JSON, GeoJSON, SQLite + Python loader | ✅ Available |
 | [App Store release](https://apps.apple.com/us/app/triplibre-your-trip-diary/id6826907636) | ✅ Available |
@@ -78,6 +79,7 @@ App/                    SwiftUI iOS app (Today · Timeline · Map · Stats · Pl
   Location/             background collector, CoreMotion sync, optional geocoder
   Screens/              UI
 Widgets/                Home Screen widgets (WidgetKit extension)
+Watch/                  Apple Watch app: Quick Stamp and its sync to the iPhone
 Packages/HHTCore/       platform-independent core (Swift package, no dependencies)
   Database/             SQLite wrapper, schema + migrations, repository
   Inference/            stay detection, self-reported stamps, trip building, mode classification, reprocessing
@@ -85,6 +87,7 @@ Packages/HHTCore/       platform-independent core (Swift package, no dependencie
   Analytics/            HHTS metrics, radius of gyration, entropy, tours…
   Export/               CSV/JSON/GeoJSON/SQLite export; CSV/GPX/airport import
   Widget/               the small summary the widgets read (no coordinates)
+  Sources/WatchLink/    what the watch and iPhone apps say to each other, and the watch's stamp queue
   Tests/                112 tests incl. the brief's 14 synthetic scenarios
 analysis/               Python loader + example analysis (pandas)
 docs/                   website (static HTML, published at triplibre.hhtdiary.org): overview, docs in
@@ -104,7 +107,8 @@ Prefer to build it yourself? Full guide: [Installation](https://triplibre.hhtdia
 
 1. Open `HHT.xcodeproj` in Xcode.
 2. Select the **HHT** target › *Signing & Capabilities* › Team: your Apple ID (add it in Xcode › Settings › Accounts).
-   If the bundle ID `com.zyang91.hht` is taken, change it to anything unique.
+   If the bundle ID `com.zyang91.hht` is taken, change it to anything unique, and change the
+   widget and watch targets' IDs and the watch app's `WKCompanionAppBundleIdentifier` (in `project.yml`) to match.
 3. Connect the iPhone (enable *Developer Mode* in Settings › Privacy & Security when asked), pick it as the run destination, press ▶.
 4. First launch: on the iPhone, trust the developer profile (Settings › General › VPN & Device Management).
 5. In the app: *Allow location & start* → allow *While Using*, then later **Change to Always Allow**; allow Motion & Fitness.

@@ -80,6 +80,8 @@ def _load_csv(folder: Path) -> HHT:
     stamps = read("stamps.csv")
     if len(stamps):
         stamps["time_utc"] = _utc(stamps["time_utc"])
+        if "recorded_utc" in stamps:  # exports from schema v11 on
+            stamps["recorded_utc"] = _utc(stamps["recorded_utc"])
     expenses = read("expenses.csv")
     if len(expenses):
         expenses["time_utc"] = _utc(expenses["time_utc"])
@@ -126,11 +128,15 @@ def _load_sqlite(db: Path) -> HHT:
     pts["time_utc"] = pd.to_datetime(pts["ts"], unit="s", utc=True)
     stamps = pd.DataFrame()
     if con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'stamps'").fetchone():  # schema v3+
-        stamps = q("""SELECT s.id AS stamp_id, s.ts, s.tz, s.lat, s.lon, s.uncertainty_m, s.fix_accuracy_m, s.fix_age_s,
-                             CASE WHEN v.id IS NULL THEN NULL ELSE s.visit_id END AS visit_id, s.note
+        stamp_cols = {r[1] for r in con.execute("PRAGMA table_info(stamps)")}
+        source = "s.source" if "source" in stamp_cols else "'iphone'"  # schema v11+
+        stamps = q(f"""SELECT s.id AS stamp_id, s.ts, s.tz, s.lat, s.lon, s.uncertainty_m, s.fix_accuracy_m, s.fix_age_s,
+                             CASE WHEN v.id IS NULL THEN NULL ELSE s.visit_id END AS visit_id, s.note,
+                             {source} AS source, s.created_at AS recorded_ts
                       FROM stamps s LEFT JOIN visits v ON v.id = s.visit_id AND v.deleted = 0
                       WHERE s.deleted = 0 ORDER BY s.ts""")
         stamps["time_utc"] = pd.to_datetime(stamps["ts"], unit="s", utc=True)
+        stamps["recorded_utc"] = pd.to_datetime(stamps["recorded_ts"], unit="s", utc=True)
     expenses = pd.DataFrame()
     if con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'expenses'").fetchone():  # schema v6+
         expenses = q("""SELECT e.id AS expense_id, e.ts, e.tz, e.amount, e.currency, e.category,

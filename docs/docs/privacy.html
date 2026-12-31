@@ -30,6 +30,10 @@ A stamp keeps only a coarse location (rounded to about 110 m) and doesn't need a
   <li><b>Exports</b> go to <code>Documents/Exports</code>, one folder per export.</li>
   <li><b>Widgets</b>: a small summary file (<code>widget-snapshot.json</code>) sits in the app's App Group container.
     It holds counts, times and the names of places you named yourself: no GPS points, routes, coordinates or addresses.</li>
+  <li><b>Apple Watch app</b> <span class="status planned">Planned</span>: the watch keeps the times of stamps the iPhone hasn't
+    confirmed yet, plus the last confirmed one, and no location. They go to your iPhone through Apple's WatchConnectivity,
+    never through a TripLibre server. The iPhone sends back receipts and whether tracking is on. <i>Erase all data</i> doesn't
+    reach the watch: a stamp still waiting there arrives afterwards. Deleting the watch app removes its copy.</li>
   <li><b>Settings</b> (switches like <i>Look up addresses</i>, and the app language) are kept in the app's preferences.
     Translations ship inside the app; choosing a language downloads nothing.</li>
 </ul>
