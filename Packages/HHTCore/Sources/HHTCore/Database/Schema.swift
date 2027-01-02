@@ -379,6 +379,11 @@ enum Schema {
         LEFT JOIN place_groups g ON g.id = p.group_id AND g.deleted = 0
         WHERE v.deleted = 0;
         """,
+        // v11 — which device a stamp was tapped on (issue #98). Every earlier stamp came from the iPhone. The delay between
+        // a watch tap and its arrival is created_at - ts.
+        """
+        ALTER TABLE stamps ADD COLUMN source TEXT NOT NULL DEFAULT 'iphone';
+        """,
     ]
 
     static func migrate(_ db: SQLiteConnection) throws {

@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import HHTCore
+import WatchLink
 
 /// Owns the database and services; views observe `revision` to reload after any change.
 @MainActor
@@ -26,6 +27,9 @@ final class AppModel: ObservableObject {
     /// A screen a widget tap asked for; the root view consumes it.
     @Published var route: AppRoute?
     private(set) var widgets: WidgetBridge!
+    #if os(iOS)
+    private(set) var watch: WatchBridge?
+    #endif
 
     static var supportDirectory: URL {
         let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -115,7 +119,12 @@ final class AppModel: ObservableObject {
     func launch() {
         guard !launched else { return }
         launched = true
-        if !Self.isUITest { collector.resumeIfEnabled() }
+        if !Self.isUITest {
+            collector.resumeIfEnabled()
+            #if os(iOS)
+            watch = WatchBridge(model: self)
+            #endif
+        }
         #if targetEnvironment(simulator)
         // launch argument `-hhtDemo YES` seeds demo data (simulator builds only)
         if UserDefaults.standard.bool(forKey: "hhtDemo") || Self.isUITest, store.pointCount() == 0 {
@@ -258,8 +267,7 @@ final class AppModel: ObservableObject {
     /// `EditService.stampRepeatWindow` shows the stamp already saved instead of adding another.
     func stampNow() {
         let now = Date()
-        var fix = collector.latestLocation.flatMap { $0.horizontalAccuracy >= 0 ? $0 : nil }
-            .map { (Coordinate($0.coordinate.latitude, $0.coordinate.longitude), $0.horizontalAccuracy, $0.timestamp) }
+        var fix = latestFix
         if fix == nil, let p = store.lastPoint() { fix = (p.coordinate, p.horizontalAccuracy ?? 100, p.timestamp) }
         let edit = self.edit
         // during a run the stamp is queued (the time and fix are already taken), and confirmed once it is saved
@@ -278,6 +286,51 @@ final class AppModel: ObservableObject {
                 self.revision += 1
                 self.collector.noteStamp()
                 Task { await self.reprocess(from: now.addingTimeInterval(-self.engine.config.stampSearchWindow), to: now) }
+            }
+        }
+    }
+
+    /// The newest usable fix the OS has.
+    private var latestFix: (Coordinate, Double?, Date)? {
+        collector.latestLocation.flatMap { $0.horizontalAccuracy >= 0 ? $0 : nil }
+            .map { (Coordinate($0.coordinate.latitude, $0.coordinate.longitude), $0.horizontalAccuracy, $0.timestamp) }
+    }
+
+    /// Stamps tapped on the Apple Watch (issue #98), new or resent. `completion` gets the receipt once the database has
+    /// committed them, which during an inference run is when the run ends. They show in the diary like any other stamp;
+    /// Today's "Stamped · Undo" stays for taps made here.
+    func receiveWatchStamps(_ stamps: [WatchStamp], receivedAt: Date, completion: @escaping (StampReceipt) -> Void) {
+        #if os(iOS)
+        // the app may have been launched in the background just for this
+        let background = BackgroundTime(name: "hht.watch")
+        #endif
+        let edit = self.edit, fix = latestFix
+        store.writes.submit({
+            var receipt = StampReceipt(), new: [Date] = []
+            for s in stamps {
+                do {
+                    let r = try edit.receiveWatchStamp(id: s.id, at: s.timestamp, timeZone: s.timeZone, receivedAt: receivedAt, fix: fix)
+                    receipt.saved.append(s.id)
+                    if r.isNew { new.append(s.timestamp) }
+                } catch {
+                    NSLog("HHT: couldn't save a watch stamp: \(error)")
+                    receipt.failed.append(s.id)
+                }
+            }
+            return (receipt, new)
+        }) { [weak self] (result: Result<(StampReceipt, [Date]), Error>) in
+            MainActor.assumeIsolated {
+                #if os(iOS)
+                defer { background.end() }
+                #endif
+                guard case .success(let (receipt, new)) = result else { return completion(StampReceipt(failed: stamps.map(\.id))) }
+                completion(receipt)
+                guard let self, let first = new.min(), let last = new.max() else { return }
+                self.revision += 1
+                let window = self.engine.config.stampSearchWindow
+                // only a stop that may still be going on needs fresh fixes; an old stamp must not start GPS
+                if receivedAt.timeIntervalSince(last) <= window { self.collector.noteStamp() }
+                Task { await self.reprocess(from: first.addingTimeInterval(-window), to: min(Date(), last.addingTimeInterval(window))) }
             }
         }
     }

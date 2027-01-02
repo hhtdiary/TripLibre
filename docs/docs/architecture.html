@@ -48,6 +48,7 @@ After each run (and after any edit) the app also refreshes a small summary for t
   Localizable.xcstrings  UI strings in 11 languages (keys are the English text)
   InfoPlist.xcstrings    translated permission prompts
 Widgets/                 WidgetKit extension: read-only Home Screen widgets
+Watch/                   Apple Watch app: Quick Stamp and its sync
 Packages/HHTCore/        Swift package, no third-party dependencies
   Sources/HHTCore/
     Database/            SQLite wrapper, schema + migrations, TravelStore
@@ -148,6 +149,31 @@ app, not a second engine: it never opens the database, collects location or runs
   <li><b>Quick Stamp:</b> the Stamp widget opens <code>hht://stamp</code>; the app pops Today back to its root (so the confirmation and Undo are on screen), then calls the same <code>AppModel.stampNow()</code> as its button, which goes through <code>EditService.stampOnce</code>, so a link delivered twice or a double tap within 30 s keeps one stamp. The stamp is written in the app, not the extension: a widget can't get a fresh fix or write the database safely, and an App Intent running in the extension would need both. Before onboarding the link only opens the app. The snapshot's <code>lastStampAt</code> lets the widget confirm the last stamp.</li>
 </ul>
 <p>What each widget looks like is on the <a href="ui-guide.html#widgets">UI guide</a>.</p>
+
+<h2 id="watch">Apple Watch app</h2>
+<p><span class="status planned">Planned</span> Built, but not released: it still has to be tested on a physical watch
+(<a href="https://github.com/hhtdiary/TripLibre/issues/98">#98</a>). <code>HHTWatch</code> (<code>Watch/</code>, watchOS 10 or
+later) stamps a moment from the wrist. It links only the <code>WatchLink</code> library, so it has no database, location or
+inference code.</p>
+<div class="table-wrap"><table>
+  <tr><th>Step</th><th>Where</th><th>What happens</th></tr>
+  <tr><td>Tap</td><td><code>StampView</code>, <code>StampOutbox</code></td><td>The time is taken first. The stamp gets a UUID and is written to a file on the watch before the screen says <i>Saved on Watch</i>. A second tap within 30 s is the same stamp.</td></tr>
+  <tr><td>Send</td><td><code>PhoneLink</code> (Watch)</td><td>With the iPhone in reach, as a message, which also wakes the iPhone app. Otherwise through the system's queue (<code>transferUserInfo</code>), which delivers later even if the watch app has quit.</td></tr>
+  <tr><td>Save</td><td><code>WatchBridge</code>, <code>AppModel.receiveWatchStamps</code>, <code>EditService.receiveWatchStamp</code></td><td>Saved in the same <code>stamps</code> table under the watch's UUID. One that is already there, even if removed since, is left alone. Then the time around it is reprocessed.</td></tr>
+  <tr><td>Receipt</td><td><code>StampReceipt</code></td><td>Sent only after the database has committed. The watch then shows <i>Synced to iPhone</i>; without a receipt it keeps the stamp and sends it again.</td></tr>
+</table></div>
+<ul>
+  <li><b>iPhone off, out of reach or in airplane mode:</b> stamps wait on the watch, however many. They are sent when it is
+    back in reach, when the watch app opens, or by <b>Try again</b> after a failure.</li>
+  <li><b>iPhone busy with an inference run:</b> the stamp waits in the write queue, and so does its receipt.</li>
+  <li><b>Location:</b> the watch sends none. The iPhone adds its own coarse one, by the same rule as for its button, only if
+    the stamp arrived within 60 s. Later than that, the iPhone may have been somewhere else at the tap, so the stamp keeps
+    its time only.</li>
+  <li><b>GPS:</b> a stamp from the last 10 minutes wakes the sleeping collector, like the iPhone's button. Older ones don't.</li>
+  <li><b>Tapping on both devices</b> within 30 s: a tap on the iPhone after the watch's stamp has arrived returns that stamp.
+    In the other order both are kept, and inference attaches them to the same stop.</li>
+  <li><b>Tracking status</b> arrives with each receipt and whenever it changes on the iPhone, and always with the time the iPhone reported it. It is a snapshot, never a live reading.</li>
+</ul>
 
 <h2>Design priorities</h2>
 <p>When two goals conflict, the earlier one wins:</p>

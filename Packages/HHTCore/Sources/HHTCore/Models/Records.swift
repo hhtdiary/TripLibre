@@ -282,6 +282,13 @@ public struct Flight: Identifiable, Equatable, Sendable {
     public var routeLabel: String { "\(originCode ?? "???") → \(destinationCode ?? "???")" }
 }
 
+/// The device a stamp was tapped on (`stamps.source`).
+public enum StampSource: String, Codable, Sendable {
+    /// The app's button, or the Stamp widget that opens it.
+    case iPhone = "iphone"
+    case appleWatch = "apple_watch"
+}
+
 /// A one-tap self-report: "something worth recording happened around here, around now" (issue #32).
 ///
 /// The location is deliberately coarse and never treated as the stop's true position: inference uses it only to
@@ -301,14 +308,18 @@ public struct Stamp: Identifiable, Equatable, Sendable {
     public var note: String?
     public var timeZone: String?
     public var deleted: Bool
+    /// Where the tap was made.
+    public var source: StampSource
+    /// When the row was written: for a watch stamp that synced late, well after `timestamp`.
     public var createdAt: Date
     public var updatedAt: Date
 
     public init(id: String = newID(), timestamp: Date, coordinate: Coordinate?, uncertainty: Double?,
                 fixAccuracy: Double? = nil, fixAge: TimeInterval? = nil, visitID: String? = nil, note: String? = nil,
-                timeZone: String? = TimeZone.current.identifier, deleted: Bool = false,
+                timeZone: String? = TimeZone.current.identifier, deleted: Bool = false, source: StampSource = .iPhone,
                 createdAt: Date = Date(), updatedAt: Date = Date()) {
         self.id = id; self.timestamp = timestamp; self.coordinate = coordinate; self.uncertainty = uncertainty
+        self.source = source
         self.fixAccuracy = fixAccuracy; self.fixAge = fixAge; self.visitID = visitID; self.note = note
         self.timeZone = timeZone; self.deleted = deleted; self.createdAt = createdAt; self.updatedAt = updatedAt
     }
@@ -322,18 +333,18 @@ public struct Stamp: Identifiable, Equatable, Sendable {
 
     /// A stamp at `time` with only a coarse location derived from the latest fix, if it is recent enough.
     /// Works with poor or reduced-accuracy fixes (the uncertainty just grows) and with none at all.
-    public static func make(at time: Date = Date(), fix: Coordinate?, fixAccuracy: Double?, fixTime: Date?,
-                            timeZone: String? = TimeZone.current.identifier) -> Stamp {
+    public static func make(id: String = newID(), at time: Date = Date(), fix: Coordinate?, fixAccuracy: Double?, fixTime: Date?,
+                            timeZone: String? = TimeZone.current.identifier, source: StampSource = .iPhone) -> Stamp {
         let age = fixTime.map { max(0, time.timeIntervalSince($0)) }
         guard let c = fix, let age, age <= maxFixAge, (fixAccuracy ?? 0) >= 0 else {
-            return Stamp(timestamp: time, coordinate: nil, uncertainty: nil, fixAccuracy: fixAccuracy, fixAge: age,
-                         timeZone: timeZone)
+            return Stamp(id: id, timestamp: time, coordinate: nil, uncertainty: nil, fixAccuracy: fixAccuracy, fixAge: age,
+                         timeZone: timeZone, source: source)
         }
         let coarse = coarsen(c)
         // the true position is within the fix accuracy of the fix, which is within a rounding cell of `coarse`
         let uncertainty = (fixAccuracy ?? 0) + roundingRadius(at: c.latitude) + driftSpeed * age
-        return Stamp(timestamp: time, coordinate: coarse, uncertainty: uncertainty.rounded(), fixAccuracy: fixAccuracy,
-                     fixAge: age.rounded(), timeZone: timeZone)
+        return Stamp(id: id, timestamp: time, coordinate: coarse, uncertainty: uncertainty.rounded(), fixAccuracy: fixAccuracy,
+                     fixAge: age.rounded(), timeZone: timeZone, source: source)
     }
 
     public static func coarsen(_ c: Coordinate) -> Coordinate {

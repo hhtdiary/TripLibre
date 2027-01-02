@@ -6,6 +6,7 @@
 included:
   - App
   - Widgets
+  - Watch
   - UITests
   - Packages/HHTCore/Sources
   - Packages/HHTCore/Tests
