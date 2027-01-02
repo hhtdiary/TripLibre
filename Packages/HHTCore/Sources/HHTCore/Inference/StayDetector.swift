@@ -25,11 +25,24 @@ public struct MotionTimeline: Sendable {
         return nil
     }
 
+    /// Index of the latest sample at or before `t` (0 when none): nothing earlier is in effect after `t`.
+    private func firstIndex(coveringFrom t: Date) -> Int {
+        var lo = 0, hi = samples.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if samples[mid].timestamp <= t { lo = mid + 1 } else { hi = mid }
+        }
+        return max(0, lo - 1)
+    }
+
     /// Seconds spent in each activity within [from, to] (only covered time is counted).
     public func seconds(from: Date, to: Date) -> [MotionSample.Activity: TimeInterval] {
         guard to > from, !samples.isEmpty else { return [:] }
         var out: [MotionSample.Activity: TimeInterval] = [:]
-        for (i, s) in samples.enumerated() where s.confidence >= 1 {
+        for i in firstIndex(coveringFrom: from)..<samples.count {
+            let s = samples[i]
+            if s.timestamp >= to { break }
+            guard s.confidence >= 1 else { continue }
             let start = max(s.timestamp, from)
             let end = min(i + 1 < samples.count ? samples[i + 1].timestamp : to, to)
             if end > start { out[s.activity, default: 0] += end.timeIntervalSince(start) }
@@ -65,7 +78,10 @@ public struct MotionTimeline: Sendable {
     public func movementBouts(from: Date, to: Date, tolerance: TimeInterval = 180) -> [(start: Date, end: Date)] {
         guard to > from else { return [] }
         var bouts: [(start: Date, end: Date)] = []
-        for (i, s) in samples.enumerated() where s.confidence >= 1 {
+        for i in firstIndex(coveringFrom: from)..<samples.count {
+            let s = samples[i]
+            if s.timestamp >= to { break }
+            guard s.confidence >= 1 else { continue }
             let start = max(s.timestamp, from)
             let end = min(i + 1 < samples.count ? samples[i + 1].timestamp : to, to)
             guard end > start, [.walking, .running, .cycling, .automotive].contains(s.activity) else { continue }
@@ -314,7 +330,7 @@ public struct StayDetector: Sendable {
             guard let prevEnd = prev.end else { out.append(s); continue }
             let close = Geo.distance(prev.centroid, s.centroid) <= config.mergeDistance
             let short = s.start.timeIntervalSince(prevEnd) <= config.mergeMaxExcursionDuration
-            let excursion = points.filter { $0.timestamp > prevEnd && $0.timestamp < s.start }
+            let excursion = points.strictlyBetween(prevEnd, s.start)
                 .map { Geo.distance($0.coordinate, prev.centroid) }.max() ?? 0
             if close && short && excursion <= config.mergeMaxExcursionDistance {
                 let total = Double(prev.pointCount + s.pointCount)
