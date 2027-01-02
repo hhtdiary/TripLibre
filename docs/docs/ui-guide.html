@@ -49,7 +49,8 @@ both end on the location-permission page.</p>
 
 <h2>Navigation</h2>
 <p>Five tabs sit in a floating sticker tab bar at the bottom. The selected tab grows into a labelled orange pill; the others
-are icons only. Settings is not a tab: it's the gear in the top-left of <b>Today</b>.</p>
+are icons only. Settings is not a tab: it's the gear in the top-left of <b>Today</b>. A sixth
+tab, <b>Agent</b>, appears only if you turn on the experimental <a href="using-the-app.html#diary-agent">Diary agent</a>.</p>
 <p>The screenshots on this page are in English. The same screens are available in 10 more languages (Settings ›
 <b>Language</b>); in Arabic the layout is mirrored, right to left. See <a href="using-the-app.html#languages">Languages</a>.</p>
 <div class="toon-stage" aria-hidden="true">
@@ -90,6 +91,10 @@ are icons only. Settings is not a tab: it's the gear in the top-left of <b>Today
     <li><b>Tap anything</b>Any visit or trip opens its detail sheet for full editing.</li>
   </ol>
 </div>
+<p>Above the map, Today can also show a <b>Which place was this?</b> card (<a href="using-the-app.html#confirm-places-on-today">confirming
+places</a>) and <b>cost cards</b> for trips and stops that usually cost something. <b>Spent today</b>, under the stat tiles, adds up the
+day's <a href="using-the-app.html#noting-what-things-cost">costs</a>. A dashed <b>Not in your diary yet</b> row at the end means
+movement that is recorded but not a trip yet.</p>
 <p>Until you close it, a dashed tip card sits above the first diary row: <i>Tap a stop to name it. Tap a trip to fix how
 you travelled.</i> <b>Show me</b> opens the <a href="#first-launch">sample-day tutorial</a>; <b>Got it</b> hides the card
 for good. On the Visit and Trip screens, a line under <i>Place</i>, <i>Purpose</i> and <i>Mode</i> says what each one means.</p>
@@ -101,7 +106,7 @@ for good. On the Visit and Trip screens, a line under <i>Place</i>, <i>Purpose</
     <li><b>Route map</b>Start and end pins with the route coloured by segment.</li>
     <li><b>Summary</b>Origin and destination places, date, times, duration and distance.</li>
     <li><b>Mode grid</b>Your most-used modes as big buttons; the current one is highlighted. <i>All modes…</i> lists the full set.</li>
-    <li><b>Segments, purpose, notes</b>Further down: change each segment's mode, set the trip purpose, split the trip
+    <li><b>Segments, purpose, notes</b>Further down: change a segment's mode or times, add one ("I changed mode on the way"), set the trip purpose, add a cost, split the trip
       ("I stopped somewhere"), delete it ("This trip didn't happen") or reset to automatic.</li>
   </ol>
 </div>
@@ -128,7 +133,7 @@ See <a href="using-the-app.html#correcting-the-diary">Correcting the diary</a> f
   <figure class="phone"><img src="../assets/screens/timeline.jpg" alt="Timeline screen" loading="lazy"></figure>
   <ol class="callouts">
     <li><b>Month calendar</b>Each day out is a sticker: its colour is how you mostly travelled, its size how many trips. Tap one for a summary under its week and <i>Open day</i>; the pills above show only days with one kind of mode.</li>
-    <li><b>Find trips…</b>Paint across the calendar to pick a date range (drag an end to adjust it, or tap the first day, then the last), and filter by mode, place or weekends only.</li>
+    <li><b>Find trips…</b>Paint across the calendar to pick a date range (drag an end to adjust it, or tap the first day, then the last), and filter by mode, place, departure hour (<i>Departing after</i>) or weekends only.</li>
     <li><b>Flights &amp; Life phases</b>Your flight log, and named periods (semesters, jobs, trips) used for comparisons in Stats.</li>
     <li><b>Month list</b>One card per day with its modes and trip count. A yellow "1 to check" badge means that day still has trips to review.</li>
   </ol>
@@ -139,7 +144,7 @@ See <a href="using-the-app.html#correcting-the-diary">Correcting the diary</a> f
   <figure class="phone"><img src="../assets/screens/map.jpg" alt="Map screen" loading="lazy"></figure>
   <ol class="callouts">
     <li><b>Range</b>The calendar button (top-left) picks the period.</li>
-    <li><b>Layers</b>The stack button (top-right) toggles places, routes, flights and the activity-space hull.</li>
+    <li><b>Layers</b>The stack button (top-right) toggles places, routes, flights and the activity-space hull. <i>Route style</i> draws trips as one arc per pair of places (thicker for more trips) or as GPS traces.</li>
     <li><b>Activity space</b>The shaded polygon is the convex hull of every place you visited in the period.</li>
     <li><b>Summary card</b>Radius of gyration, hull area, number of places and trips. Definitions are on <a href="data.html#metric-definitions">Data model &amp; export</a>.</li>
   </ol>
@@ -149,10 +154,10 @@ See <a href="using-the-app.html#correcting-the-diary">Correcting the diary</a> f
 <div class="screen">
   <figure class="phone"><img src="../assets/screens/stats.jpg" alt="Stats screen" loading="lazy"></figure>
   <ol class="callouts">
-    <li><b>Period pills</b>7 days, 30 days, year, all time. <i>Compare…</i> puts two periods (or two life phases) side by side.</li>
+    <li><b>Period pills</b>7 days, 30 days, year, all time, or one of your life phases. <i>Compare…</i> puts two periods (or two life phases) side by side.</li>
     <li><b>Headline tiles</b>Trips per day, distance per day, travel time per day and mean trip length, all per person-day.</li>
     <li><b>How you got around</b>Mode share bars, switchable between by trips, by distance and by time.</li>
-    <li><b>Further down</b>Departure times, places, tours, weekday vs weekend, and "How these are calculated".</li>
+    <li><b>Further down</b>Spending (if you enter costs), departure times, weekday vs weekend, then <i>All the numbers</i>: places, activity space, tours, flights and "How these are calculated".</li>
   </ol>
 </div>
 
@@ -160,11 +165,11 @@ See <a href="using-the-app.html#correcting-the-diary">Correcting the diary</a> f
 <div class="screen">
   <figure class="phone"><img src="../assets/screens/places.jpg" alt="Places screen" loading="lazy"></figure>
   <ol class="callouts">
-    <li><b>Search and sort</b>Sort by most time, visits, recent, A–Z, or show named places only.</li>
+    <li><b>Search and sort</b>Sort by most time, visits, recent, A–Z, or show named places only. Once you have a brand, <i>By brand</i> shows each chain as one card with the total for all its places.</li>
     <li><b>Waiting for a name</b>Unnamed places appear as dashed cards with a <b>Name it</b> button. Naming a place once
       makes every future visit to it recognised.</li>
     <li><b>Place cards</b>Visit count, total time and last visit. Tap a place to edit its name, category, radius and favourite flag,
-      see its visit history, or merge it into another place.</li>
+      see its visit history, add it to a brand, or merge it into another place. Tap a brand to see each of its places with its own totals.</li>
   </ol>
 </div>
 
@@ -228,6 +233,8 @@ coloured stickers stay the same.</p>
   <tr><td>Mode / place chip</td><td><code>ToonChip</code></td><td>Rounded-square icon tiles for modes and places</td></tr>
   <tr><td>Badge</td><td><code>ToonBadge</code></td><td>"check", "here now", "1 to check"</td></tr>
   <tr><td>Tab bar</td><td><code>ToonTabBar</code> (RootView)</td><td>The floating bottom navigation</td></tr>
+  <tr><td>Dialog card</td><td><code>.toonDialog(…)</code> (ToonDialog.swift)</td><td>Every question, confirmation and error, in place of system alerts</td></tr>
+  <tr><td>Calendars</td><td><code>DayCalendar</code>, <code>StickerMonth</code>, <code>RangeCalendar</code> (CalendarViews.swift)</td><td>The week strip on Today, the month on Timeline, and the date range in Find trips</td></tr>
   <tr><td>Background</td><td><code>.toonBackground()</code></td><td>Cream ground with a dot grid</td></tr>
   <tr><td>Widget ground</td><td><code>DotGround</code>, <code>WTheme</code> (Widgets/WidgetStyle.swift)</td><td>The same dot grid for widgets, with a dark-mode variant</td></tr>
 </table></div>
@@ -252,14 +259,14 @@ coloured stickers stay the same.</p>
 <p>Colours are consistent everywhere: a mode or place category has the same colour on the map, in the diary and in Stats.</p>
 <div class="table-wrap"><table>
   <tr><th>Colour</th><th>Modes</th><th>Place categories</th></tr>
-  <tr><td><span class="toon-chip" style="background:#8BDB5E;width:22px;height:22px;border-width:2px"></span> lime</td><td>Walk (active modes)</td><td>Recreation, entertainment</td></tr>
+  <tr><td><span class="toon-chip" style="background:#8BDB5E;width:22px;height:22px;border-width:2px"></span> lime</td><td>Walk (active modes)</td><td>Recreation, entertainment, stadium, event venue, museum, gym</td></tr>
   <tr><td><span class="toon-chip" style="background:#FFC93C;width:22px;height:22px;border-width:2px"></span> sun</td><td>Bike, e-bike, scooter</td><td>Home</td></tr>
-  <tr><td><span class="toon-chip" style="background:#5C9BFF;width:22px;height:22px;border-width:2px"></span> sky</td><td>Subway, rail, light rail (transit)</td><td>Work / school</td></tr>
-  <tr><td><span class="toon-chip" style="background:#B596FF;width:22px;height:22px;border-width:2px"></span> grape</td><td>Car, taxi</td><td>Airport, stations, hotel</td></tr>
-  <tr><td><span class="toon-chip" style="background:#FF9A4D;width:22px;height:22px;border-width:2px"></span> orange</td><td>Bus, coach, shuttle</td><td>Restaurant, café</td></tr>
-  <tr><td><span class="toon-chip" style="background:#FF7EB3;width:22px;height:22px;border-width:2px"></span> bubblegum</td><td>Long-distance group</td><td>Grocery, shopping</td></tr>
-  <tr><td><span class="toon-chip" style="background:#6FD6E8;width:22px;height:22px;border-width:2px"></span> aqua</td><td>Airplane</td><td>Medical</td></tr>
-  <tr><td><span class="toon-chip" style="background:#5FD3B0;width:22px;height:22px;border-width:2px"></span> mint</td><td>Run</td><td>Friend / family</td></tr>
+  <tr><td><span class="toon-chip" style="background:#5C9BFF;width:22px;height:22px;border-width:2px"></span> sky</td><td>Subway, rail, light rail (transit)</td><td>Work / school, library</td></tr>
+  <tr><td><span class="toon-chip" style="background:#B596FF;width:22px;height:22px;border-width:2px"></span> grape</td><td>Car, taxi</td><td>Airport, stations, hotel, parking</td></tr>
+  <tr><td><span class="toon-chip" style="background:#FF9A4D;width:22px;height:22px;border-width:2px"></span> orange</td><td>Bus, coach, shuttle</td><td>Restaurant, café, bar</td></tr>
+  <tr><td><span class="toon-chip" style="background:#FF7EB3;width:22px;height:22px;border-width:2px"></span> bubblegum</td><td>Long-distance group</td><td>Grocery, shopping, convenience store, gas station</td></tr>
+  <tr><td><span class="toon-chip" style="background:#6FD6E8;width:22px;height:22px;border-width:2px"></span> aqua</td><td>Airplane</td><td>Medical, pharmacy, bank, post / mailing service, government / civic</td></tr>
+  <tr><td><span class="toon-chip" style="background:#5FD3B0;width:22px;height:22px;border-width:2px"></span> mint</td><td>Run</td><td>Friend / family, religious</td></tr>
   <tr><td><span class="toon-chip" style="background:#D8D2C4;width:22px;height:22px;border-width:2px"></span> stone</td><td>Other / unknown</td><td>Unnamed places</td></tr>
 </table></div>
 <p>Mode colours are defined in <code>App/Support/Formatting.swift</code> (<code>TravelMode.color</code>); group colours

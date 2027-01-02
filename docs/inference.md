@@ -109,7 +109,10 @@ with no trip and no user-entered details are removed.
 
 ## 6. Incremental runs and reprocessing
 
-`processNew()` runs on launch, on foreground, when the collector declares a stop, and from background refresh.
+`processNew()` runs when the collector declares a stop (arrival). Every other trigger goes through
+`AppModel.runInferenceIfNeeded`, which runs it only if raw points have arrived that no run has seen, or a tail is still
+unresolved (retried at most once a minute): every 10 min while moving, iOS visit events, background relaunch, the refresh
+task, and launch / foreground.
 It reprocesses from the arrival of the latest visit, loading `contextMargin` [30 min] of earlier fixes so the anchor
 stay is detected exactly as in a full run. `process(from:to:)` rebuilds any range (window widened to whole visits; a stop
 deleted while still open, which has no departure, counts only until the next visit begins).

@@ -155,13 +155,13 @@ most common currency and list the others separately.
 
 ### audit_log
 
-`id, ts, entity_type (visit|trip|trip_segment|place|flight|stamp|expense), entity_id, action, field, old_value, new_value`.
+`id, ts, entity_type (visit|trip|trip_segment|place|place_group|flight|stamp|expense), entity_id, action, field, old_value, new_value`.
 Actions include `set_mode, set_purpose, set_place, set_times, merge, split, delete, confirm, create, relink, infer_departure`.
 This is also a labelled training set: every `set_mode` row is a ground-truth mode for a trip.
 
 ### app_meta
 
-Key/value: `last_inference_at`.
+Key/value: `last_inference_at`, `last_inference_point_id` (the newest raw point a run has seen; anything later is unseen).
 
 ## Views (for SQL users)
 

@@ -51,12 +51,14 @@ code that must not wait for it does not take it directly:</p>
   <tr><th>Table</th><th>One row per</th><th>Key columns</th></tr>
   <tr><td><code>raw_location_points</code></td><td>GPS fix</td><td><code>ts, lat, lon, h_accuracy, speed, source, collector_mode, tz</code></td></tr>
   <tr><td><code>motion_activities</code></td><td>CoreMotion episode</td><td><code>ts, activity, confidence</code></td></tr>
-  <tr><td><code>places</code></td><td>Place</td><td><code>id, name, lat, lon, radius_m, category, code, merged_into</code></td></tr>
-  <tr><td><code>visits</code></td><td>Stay at a place</td><td><code>id, place_id, arrival_ts, departure_ts, purpose, user_status, deleted</code></td></tr>
+  <tr><td><code>places</code></td><td>Place</td><td><code>id, name, lat, lon, radius_m, category, category_custom, code, unit, group_id, merged_into</code></td></tr>
+  <tr><td><code>place_groups</code></td><td>Brand or chain of places (schema v10)</td><td><code>id, name, deleted</code>. A place joins one through <code>places.group_id</code></td></tr>
+  <tr><td><code>visits</code></td><td>Stay at a place</td><td><code>id, place_id, place_status, arrival_ts, departure_ts, purpose, user_status, deleted</code></td></tr>
   <tr><td><code>trips</code></td><td>Movement between visits</td><td><code>id, origin_visit_id, destination_visit_id, departure_ts, arrival_ts, distance_m, mode_auto, mode_user, purpose, route_polyline</code></td></tr>
   <tr><td><code>trip_segments</code></td><td>Mode segment inside a trip</td><td><code>trip_id, seq, start_ts, end_ts, mode_auto, mode_user, distance_m</code></td></tr>
   <tr><td><code>flights</code></td><td>Flight</td><td><code>trip_id, date, origin_code, destination_code, airline, flight_number, distance_m</code></td></tr>
   <tr><td><code>stamps</code></td><td>One-tap self-report (schema v3)</td><td><code>id, ts, lat, lon</code> (coarse, ≈ 110 m), <code>uncertainty_m, fix_accuracy_m, fix_age_s, visit_id</code> (set by inference; NULL = unmatched), <code>note, deleted</code></td></tr>
+  <tr><td><code>expenses</code></td><td>Cost you entered (schema v6)</td><td><code>id, ts, amount, currency, category, trip_id, visit_id, note, deleted</code></td></tr>
   <tr><td><code>life_phases</code></td><td>Named date range</td><td><code>name, kind, start_date, end_date</code></td></tr>
   <tr><td><code>audit_log</code></td><td>Correction</td><td><code>ts, entity_type, entity_id, action, field, old_value, new_value</code></td></tr>
 </table></div>
@@ -69,12 +71,12 @@ intercity_rail coach shuttle ferry airplane other unknown</code></p>
 <p><b>Purposes</b>: <code>home work school meal shopping recreation social personal_business medical travel transfer escort other</code></p>
 <p><b>Place categories</b>: <code>home work_school restaurant cafe grocery shopping recreation entertainment airport rail_station
 transit_station hotel friend_family medical other stadium event_venue museum library convenience_store gas_station bar gym
-pharmacy bank civic religious parking</code></p>
+pharmacy bank civic religious parking postal</code></p>
 
 <h3>Views</h3>
 <ul>
   <li><code>v_trips</code>: non-deleted trips plus <code>mode_final</code>, <code>purpose_final</code>, <code>duration_s</code>, and final origin/destination places.</li>
-  <li><code>v_visits</code>: non-deleted visits plus place name, category and <code>duration_s</code>.</li>
+  <li><code>v_visits</code>: non-deleted visits plus place name, category, brand (<code>place_group_id</code>, <code>place_group_name</code>) and <code>duration_s</code>.</li>
 </ul>
 
 <h2>The export bundle</h2>
@@ -85,11 +87,12 @@ rules and synthetic examples, is in the <a href="data-dictionary.html">Data dict
   <tr><td><code>trips.csv</code></td><td>The canonical HHTS-style trip table: <code>person_day_id</code>, <code>trip_seq</code>, OD places, UTC and local times,
     <code>travel_time_min</code>, <code>distance_m</code>, <code>mode</code>, <code>mode_group</code>, <code>segment_modes</code>, <code>purpose</code>, provenance</td></tr>
   <tr><td><code>trip_segments.csv</code></td><td>Mode segments with their own times, distances and polylines</td></tr>
-  <tr><td><code>visits.csv</code>, <code>places.csv</code></td><td>Stays and places (with visit counts and first/last visit)</td></tr>
+  <tr><td><code>visits.csv</code>, <code>places.csv</code></td><td>Stays and places (with visit counts, first/last visit and brand)</td></tr>
   <tr><td><code>flights.csv</code>, <code>life_phases.csv</code>, <code>audit_log.csv</code></td><td>As in the database</td></tr>
   <tr><td><code>stamps.csv</code></td><td>Self-reported stops (coarse location only); <code>visit_id</code> is the visit inference attached each one to, empty if unmatched. Loaded as <code>d.stamps</code> in Python</td></tr>
+  <tr><td><code>expenses.csv</code></td><td>Costs you entered, each on a trip, a visit or just a day. Loaded as <code>d.expenses</code> in Python</td></tr>
   <tr><td><code>raw_location_points.csv</code>, <code>motion_activities.csv</code></td><td>Only if <i>Include raw GPS points</i> is on</td></tr>
-  <tr><td><code>data.json</code></td><td>Everything above in one JSON document</td></tr>
+  <tr><td><code>data.json</code></td><td>Every table except raw points and motion, in one JSON document</td></tr>
   <tr><td><code>places.geojson</code>, <code>trips.geojson</code>, <code>trip_ends.geojson</code></td><td>For QGIS, kepler.gl, Mapbox…</td></tr>
   <tr><td><code>travel.sqlite</code></td><td>A complete snapshot of the database, including raw points, whatever the range and raw-points settings. Delete it before sharing a limited export (see <a href="privacy.html#what-an-export-contains">Privacy</a>)</td></tr>
   <tr><td><code>README.txt</code></td><td>What each file is</td></tr>

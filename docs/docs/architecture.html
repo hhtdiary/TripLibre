@@ -33,8 +33,10 @@ tested without a phone.</p>
     <li><span class="stn"></span><b>Outputs</b><span class="d">Stats, map, CSV / JSON / GeoJSON / SQLite</span><span class="tag" style="--chip:#ff7eb3">terminus</span></li>
   </ol>
 </div>
-<p>The collector writes every fix to SQLite immediately. Inference runs on launch, when the app comes to the foreground,
-when the collector decides you've stopped, and from a background refresh task. It is deterministic: the same raw data and
+<p>The collector writes every fix to SQLite immediately. Inference is kept caught up in the background: it runs when
+the collector decides you've stopped, and, if there are fixes it hasn't seen or a stretch it couldn't resolve yet, every 10
+minutes while you move, when iOS reports a visit, and from a background refresh task. Opening the app uses the same check, so
+usually there is nothing left to do. It is deterministic: the same raw data and
 the same corrections always produce the same diary.
 After each run (and after any edit) the app also refreshes a small summary for the <a href="#widgets">Home Screen widgets</a>.</p>
 
@@ -43,24 +45,42 @@ After each run (and after any edit) the app also refreshes a small summary for t
   HHTApp.swift           entry point, AppDelegate, background refresh task
   AppModel.swift         owns the store and services; views observe it
   Location/              LocationCollector, MotionSync, PlaceGeocoder
-  Screens/               Today, Timeline, Map, Stats, Places, Settings, detail screens, tutorial (TutorialView)
-  Support/               theme, formatting, localization (Localization.swift), demo data, sample day, Info.plist, WidgetBridge
+  Screens/               Today, Timeline, Map, Stats, Places, Settings, detail screens,
+                         calendars (CalendarViews), costs and spending, brands
+                         (PlaceGroupViews), diary agent (AgentView), tutorial
+                         (TutorialView)
+  Support/               theme, dialogs (ToonDialog), formatting, localization
+                         (Localization.swift), demo data, sample day, Info.plist,
+                         WidgetBridge
   Localizable.xcstrings  UI strings in 11 languages (keys are the English text)
   InfoPlist.xcstrings    translated permission prompts
 Widgets/                 WidgetKit extension: read-only Home Screen widgets
 Packages/HHTCore/        Swift package, no third-party dependencies
   Sources/HHTCore/
-    Database/            SQLite wrapper, schema + migrations, TravelStore
-    Inference/           StayDetector, ModeClassifier, InferenceEngine, InferenceConfig, TimeWindow
+    Agent/               DiaryAgent: the experimental diary agent's fixed rules
+    Calendar/            MonthGrid and day-range selection behind the app's calendars
+    Calibration/         offline replay used by hht-calibrate
+    Collection/          StationaryDetector: when the collector may turn GPS off
+    Database/            SQLite wrapper, schema + migrations, TravelStore, WriteQueue
+    Inference/           StayDetector, ModeClassifier, InferenceEngine, InferenceConfig,
+                         StampAnchoring, TimeWindow
     Editing/             EditService (every correction) + audit log
-    Analytics/           MobilityMetrics (HHTS metrics, r_g, entropy, tours…)
+    Analytics/           MobilityMetrics (HHTS metrics, r_g, entropy, tours…), Spending
+                         (cost totals)
     Export/              Exporter, Importer, CSV
-    Geo/                 haversine, centroids, convex hull, Douglas–Peucker, polyline
+    Geo/                 haversine, centroids, convex hull, Douglas–Peucker, polyline;
+                         saved-place and brand suggestions (PlaceRecall, PlaceGrouping);
+                         map drawing (SchematicTrips, ODFlows, RouteDisplay)
     Models/              records (Place, Visit, Trip…) and enums (TravelMode…)
     Widget/              WidgetSnapshot, the summary the widgets read
+  Sources/hht-calibrate/ command-line tool that replays a database through the engine
   Tests/HHTCoreTests/    fixture scenarios, edits, reprocessing, export
+UITests/                 XCUITest flows and accessibility audits (simulator, demo data)
 analysis/                Python loader (hht.py), example analysis, export contract check
-docs/                    triplibre.hhtdiary.org: product overview, these docs (docs/docs/), story, markdown specs
+docs/                    triplibre.hhtdiary.org: product overview, these docs (docs/docs/),
+                         story, markdown specs
+scripts/                 iPhone install, localization check and other helpers
+release/                 App Store texts, privacy details and release checklists
 project.yml              XcodeGen spec — HHT.xcodeproj is generated from it
 Makefile                 test / sim / phone / ci workflows</code></pre>
 
@@ -93,13 +113,15 @@ direction, so a change takes effect without a relaunch. <code>HHTCore</code>'s l
 <code>swift test</code> on macOS, which is what CI runs. The main types:</p>
 <div class="table-wrap"><table>
   <tr><th>Type</th><th>Responsibility</th></tr>
-  <tr><td><code>TravelStore</code></td><td>Typed access to the SQLite database: points, motion, places, visits, trips, flights, phases, audit log.</td></tr>
+  <tr><td><code>TravelStore</code></td><td>Typed access to the SQLite database: points, motion, places and brands, visits, trips, flights, stamps, costs, phases, audit log.</td></tr>
   <tr><td><code>InferenceEngine</code></td><td>Incremental and range reprocessing. Orchestrates the detectors and protects user edits.</td></tr>
   <tr><td><code>StayDetector</code></td><td>Cleans fixes and finds stays (visits) with sequential clustering and gap reasoning.</td></tr>
   <tr><td><code>ModeClassifier</code></td><td>Classifies intervals, segments trips into modes, picks the main mode.</td></tr>
+  <tr><td><code>StationaryDetector</code></td><td>Decides when the collector may switch GPS off, and where to keep a safety-net geofence meanwhile.</td></tr>
   <tr><td><code>EditService</code></td><td>Every user correction, each one transactional and audit-logged.</td></tr>
   <tr><td><code>WriteQueue</code></td><td>FIFO queue for writes that must not block the caller: runs a job at once when the write handle is free, otherwise after the transaction holding it commits.</td></tr>
-  <tr><td><code>MobilityMetrics</code></td><td>Survey-style metrics for any date range.</td></tr>
+  <tr><td><code>MobilityMetrics</code></td><td>Survey-style metrics for any date range. <code>SpendingSummary</code> does the same for costs.</td></tr>
+  <tr><td><code>DiaryAgent</code></td><td>The experimental agent's day recap, questions and mode suggestions: pure functions with fixed rules, no model and no network.</td></tr>
   <tr><td><code>Exporter</code> / <code>Importer</code></td><td>The export bundle; CSV and GPX import.</td></tr>
   <tr><td><code>WidgetSnapshot</code></td><td>The small, versioned summary the Home Screen widgets read (counts, labels, times).</td></tr>
 </table></div>
@@ -117,14 +139,17 @@ That's what makes it safe to re-run inference at any time.</p>
 <p>The collector switches between two states to balance accuracy and battery:</p>
 <div class="table-wrap"><table>
   <tr><th>State</th><th>Location settings</th><th>Leaves when</th></tr>
-  <tr><td><b>moving</b></td><td>Continuous updates. Balanced: 10 m accuracy / 15 m filter. Precise: best / 5 m.</td><td>No fix &gt; 60 m from an anchor for 3 min → stationary</td></tr>
+  <tr><td><b>moving</b></td><td>Continuous updates. Balanced: 10 m accuracy / 15 m filter. Precise: best / 5 m.</td><td>No fix &gt; 60 m from an anchor for 3 min, last fix ≤ 2 m/s and CoreMotion not reporting travel → stationary. After 10 min the speed and motion checks are ignored</td></tr>
   <tr><td><b>stationary</b></td><td>Standard updates <b>off</b>. 150 m geofence around the stop; CLVisit and significant-change monitoring on.</td><td>Geofence exit, CLVisit departure, or a significant-change fix &gt; 150 m away → moving</td></tr>
 </table></div>
 <ul>
   <li>Region exits, visits and significant changes relaunch the app even after it was terminated; <code>AppDelegate</code> restarts collection on every launch.</li>
   <li>On entering stationary mode the last fix is written again as a <code>stationary_marker</code>, so inference can tell
     "quiet because stationary" from "lost signal".</li>
-  <li>A background refresh task (<code>com.zyang91.hht.refresh</code>, roughly every 2 h when iOS allows) runs inference and the daily backup.</li>
+  <li><b>Safety net while moving:</b> iOS can suspend the app before the 3 minutes are up. So while the last fix is no faster than
+    2 m/s, the same 150 m geofence is kept around the anchor, and leaving it wakes the app.</li>
+  <li>A <code>CLBackgroundActivitySession</code> is held while recording is on, so iOS keeps delivering moving-mode fixes in the background.</li>
+  <li>A background refresh task (<code>com.zyang91.hht.refresh</code>, roughly every 2 h when iOS allows) runs inference if needed, and the daily backup if it is switched on.</li>
   <li>Neither fixes nor user edits wait for a running inference transaction: fixes are held in memory
     (<code>insertPointWithoutWaiting</code>) and edits are queued (<code>TravelStore.writes</code>) until it commits.
     See <a href="data.html#connections">Data › Connections</a>.</li>
@@ -166,7 +191,8 @@ app, not a second engine: it never opens the database, collects location or runs
 <code>project.yml</code> (XcodeGen) + <code>Makefile</code> + GitHub Actions on macOS runners. CI runs the core tests,
 an end-to-end check that the Python loader reads a real export, simulator and device builds, a check that
 <code>HHT.xcodeproj</code> matches <code>project.yml</code>, and a check that every string is translated into every language
-(<code>scripts/check_localizations.py</code>). See <a href="contributing.html">Contributing</a>.</p>
+(<code>scripts/check_localizations.py</code>). The macOS jobs are skipped when a change touches only docs, and a separate workflow
+checks the SwiftUI code for accessibility problems. UI tests (<code>make ui-test</code>) are run locally, not in CI. See <a href="contributing.html">Contributing</a>.</p>
 
 </article></main>
 </body>

@@ -47,10 +47,11 @@ corrected diary. They describe that sample, not TripLibre in general. Please don
 </table></div>
 
 <h2>Automated tests</h2>
-<p>Run on every push and pull request (<code>.github/workflows/ci.yml</code>). None of them use real location data.</p>
+<p>Run by GitHub Actions (<code>.github/workflows/ci.yml</code>) on changes to the app or core; docs-only changes skip them. UI tests
+are run locally. None of them use real location data.</p>
 <ul>
-  <li><b>Core suite</b> (<code>make test</code>): 112 Swift tests in 11 suites, covering inference, edits, reprocessing,
-    export, analytics, stamps and widgets. Fourteen of them are the synthetic scenarios from the original product brief:
+  <li><b>Core suite</b> (<code>make test</code>): 233 Swift tests in 22 suites, covering inference, edits, reprocessing,
+    export, analytics, stamps, costs, brands, calendars, the collector's stop rule and widgets. Fourteen of them are the synthetic scenarios from the original product brief:
     home–work–home, a trip chain, a walking trip, subway, car, a multimodal trip, a brief stop that must not become a
     visit, a long stationary period, GPS drift while stationary, a missing GPS interval, an overnight visit, crossing
     midnight, airport–flight–airport, and several days without opening the app. Others cover daylight-saving time and
@@ -61,7 +62,8 @@ corrected diary. They describe that sample, not TripLibre in general. Please don
     and SQLite versions must agree.</li>
   <li><b>Replay determinism</b> (<code>make calibrate-smoke</code>): a synthetic fixture replayed twice must give
     byte-identical output, then the full evaluation pipeline runs on it.</li>
-  <li><b>UI tests</b> (<code>make ui-test</code>): core flows and accessibility audits in the simulator, on demo data.</li>
+  <li><b>UI tests</b> (<code>make ui-test</code>): core flows and accessibility audits in the simulator, on demo data.
+    Not part of CI.</li>
 </ul>
 
 <h2>Personal calibration study</h2>
@@ -114,7 +116,8 @@ inference test case</a>.</p>
   <li><b>Walks during GPS silence.</b> When the collector is quiet, a walk can be absorbed into a stay or the next trip.
     Arrival after a silent walk is dated from the next fix.</li>
   <li><b>Collector holes while driving.</b> Recurring 4–6 minute silences while in a vehicle make routes and distances
-    straight lines across the gaps.</li>
+    straight lines across the gaps in the study's data. Since 2026-10-17 the collector holds a background session and checks speed
+    and motion before it turns GPS off, to prevent them; the effect has not been published yet.</li>
   <li><b>Nearby buildings merge</b>, and <b>large venues duplicate stays</b>, as described above.</li>
   <li><b>Mode is the weakest part.</b> Taxi, bus, light rail and commuter rail are never predicted directly; driver
     versus passenger is never inferred.</li>

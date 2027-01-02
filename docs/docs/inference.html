@@ -51,17 +51,20 @@ Defaults are shown in brackets. The full specification is
 
 <h3>Data gaps are normal</h3>
 <p>The collector deliberately stops GPS when you're stationary, so gaps longer than <code>gapThreshold</code> [15 min] are expected.
-A gap counts as <i>stationary</i> if CoreMotion shows less than <code>gapMovingSeconds</code> [5 min] of movement during it,
+A gap counts as <i>stationary</i> if CoreMotion shows less than <code>gapMovingSeconds</code> [20 min] of movement during it,
 or, without motion data, if the last fix was recorded in stationary mode.</p>
 <div class="table-wrap"><table>
   <tr><th>Gap</th><th>Next fix</th><th>Result</th></tr>
   <tr><td>stationary</td><td>inside radius</td><td>The stay continues through the gap</td></tr>
   <tr><td>stationary</td><td>outside radius</td><td>Departure is back-dated from the next fix by distance ÷ plausible speed</td></tr>
+  <tr><td>either, with motion data</td><td>outside radius</td><td>If CoreMotion shows a bout of movement (≥ 2 min) long enough to cover the distance, departure is the start of the latest such bout</td></tr>
+  <tr><td>stationary, after a few non-moving fixes just outside the radius</td><td>inside radius</td><td>Drift before the silence: the stay continues</td></tr>
   <tr><td>moving</td><td>inside radius</td><td>The stay ends: you left and came back, and the loop becomes a trip</td></tr>
 </table></div>
 <p>A cluster becomes a visit if it lasts at least <code>minStayDuration</code> [5 min]. Arrival and departure are trimmed to the
 <b>core radius</b> [35 m, or 1.5 × median spread] to remove the walk-in / walk-out bias. Consecutive stays within
-<code>mergeDistance</code> [150 m], separated by a short excursion, are merged.</p>
+<code>mergeDistance</code> [150 m], separated by an excursion shorter than <code>mergeMaxExcursionDuration</code> [10 min] that stayed within
+<code>mergeMaxExcursionDistance</code> [250 m], are merged.</p>
 
 <h2>3. Places</h2>
 <p>Each stay is matched to the nearest place whose radius + <code>placeMatchSlack</code> [40 m] contains its centroid; named
@@ -84,12 +87,16 @@ trip's fixes are found by binary search instead of scanning the whole history on
 
 <h3>Segmentation and refinement</h3>
 <p>Classes are run-length encoded; runs shorter than <code>minSegmentDuration</code> [120 s] are absorbed into their longer
-neighbour. Vehicle segments are then refined:</p>
+neighbour. Two checks catch impossible runs: an air run shorter than <code>airMinDistance</code> [50 km] is a GPS jump, and
+a walk that ends at least <code>walkCheckMinDisplacement</code> [1 km] away at more than <code>walkMaxDisplacementSpeed</code>
+[2.5 m/s] is a ride. Vehicle segments are then refined, and the first rule that fits wins:</p>
 <div class="table-wrap"><table>
   <tr><th>Refined mode</th><th>Rule</th></tr>
   <tr><td>airplane</td><td>Average ≥ 0.6 × air speed over &gt; 150 km</td></tr>
   <tr><td>intercity rail</td><td>≥ 60 km with p90 speed 38–70 m/s</td></tr>
-  <tr><td>subway</td><td>&gt; 40 % of time is signal loss, at 4–25 m/s, over &lt; 40 km</td></tr>
+  <tr><td>car (road evidence)</td><td>CoreMotion says automotive for ≥ 60 % of the covered time, and at least 5 fixes and ≥ 50 % of them are good (accuracy ≤ 20 m, speed ≥ 3 m/s)</td></tr>
+  <tr><td>subway (signal loss)</td><td>&gt; 40 % of time is signal loss, at 4–25 m/s, over &lt; 40 km</td></tr>
+  <tr><td>subway (no road evidence)</td><td>With motion data: automotive &lt; 50 %, good fixes &lt; 20 %, average &lt; 25 m/s, over &lt; 40 km. Low confidence, so the trip asks for review</td></tr>
   <tr><td>car</td><td>Everything else. Bus vs car can't be separated without transit schedules.</td></tr>
 </table></div>
 <p>The trip's <b>main mode</b> is the highest segment in the HHTS hierarchy (airplane &gt; rail &gt; transit &gt; car &gt; bike &gt; walk),
@@ -97,11 +104,15 @@ among segments of at least 2 min or 300 m.</p>
 
 <h3>Personalisation</h3>
 <p>If you've corrected earlier trips between the same origin and destination and at least 60 % of those corrections agree,
-that mode is used. A trip is flagged <b>needs review</b> when it is untouched and its mode is unknown or has confidence &lt; 0.5.</p>
+that mode is used. One correction is not enough to overrule the recorded movement: a mode from a different group (say, transit
+instead of car) needs at least two. A trip is flagged <b>needs review</b> when it is untouched and its mode is unknown or has confidence &lt; 0.5.</p>
 
 <h2>5. Reprocessing without losing edits</h2>
-<p><code>processNew()</code> reprocesses from the latest visit, loading <code>contextMargin</code> [30 min] of earlier fixes
-so the anchor stay is detected exactly as in a full run. <code>process(from:to:)</code> rebuilds any range. These rules keep your corrections safe:</p>
+<p>The app runs <code>processNew()</code> when you arrive somewhere, and otherwise only when there is something new to
+resolve: every 10 minutes while you move, when iOS reports a visit, from the background refresh task, and when you open the app.
+It reprocesses from the latest visit, loading <code>contextMargin</code> [30 min] of earlier fixes
+so the anchor stay is detected exactly as in a full run. <code>process(from:to:)</code> rebuilds any range. (A stop you
+removed while still there has no departure; it only counts until the next visit begins, so it can't pull later runs back.) These rules keep your corrections safe:</p>
 <ol>
   <li>Records with <code>user_status ≠ auto</code> (and auto visits they reference) are <b>locked</b> and never modified.</li>
   <li>A detected stay overlapping a locked trip or a user-deleted visit is ignored.</li>
