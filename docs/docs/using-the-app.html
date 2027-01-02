@@ -58,22 +58,24 @@ to the database: it does not appear in your diary, stats, widgets, backups or ex
 <h2>The screens</h2>
 <div class="table-wrap"><table>
   <tr><th>Tab</th><th>What it shows</th></tr>
-  <tr><td><b>Today</b></td><td>The reconstructed day on a map plus a chronological diary of visits and trips. Swipe between days.
+  <tr><td><b>Today</b></td><td>The reconstructed day on a map plus a chronological diary of visits and trips. A week calendar on top switches days; pull it down for the whole month.
     Trips that need review show quick mode buttons, and a stop whose place is a guess asks <i>Which place was this?</i>.
     <b>Stamp this moment</b> marks a short stop in one tap, and
     <b>Spent today</b> adds up what the day cost.
     The gear icon opens <b>Settings</b>.</td></tr>
-  <tr><td><b>Timeline</b></td><td>Days grouped by month, trip search and filters (mode, place, weekends only), flights, and life phases.</td></tr>
-  <tr><td><b>Map</b></td><td>Your activity space over a chosen range: places, routes, flights and the convex hull of visited places.</td></tr>
+  <tr><td><b>Timeline</b></td><td>A month calendar with a sticker on each day out, days grouped by month, trip search (<i>Find trips</i>: dates, mode, place, departure hour, weekends only), flights, and life phases.</td></tr>
+  <tr><td><b>Map</b></td><td>Your activity space over a chosen range: places, routes, flights and the convex hull of visited places.
+    The layers button also switches routes between <i>Origin → destination arcs</i> (one per pair of places, thicker for more trips) and <i>GPS traces</i>.</td></tr>
   <tr><td><b>Stats</b></td><td>Mode share (by trips, distance or time), departure times, radius of gyration, tours, weekday vs weekend,
-    and period-vs-period comparisons.</td></tr>
-  <tr><td><b>Places</b></td><td>Every place you've stopped. Name and categorise them, mark favourites, merge duplicates.</td></tr>
+    spending, and period-vs-period comparisons.</td></tr>
+  <tr><td><b>Places</b></td><td>Every place you've stopped. Name and categorise them, mark favourites, merge duplicates, group chains by <a href="#brands">brand</a>.</td></tr>
+  <tr><td><b>Agent</b> <span class="status exploratory">Experimental</span></td><td>Only if you turn it on. Recaps the day and asks about what it can't explain. See <a href="#diary-agent">Diary agent</a>.</td></tr>
 </table></div>
 
 <h2>A typical day</h2>
 <ol class="steps">
   <li><b>Live your day</b>TripLibre records GPS while you move and goes quiet when you stop.</li>
-  <li><b>Open Today</b>The diary updates on launch. You'll see something like
+  <li><b>Open Today</b>The diary is kept up to date in the background, so it is usually ready. You'll see something like
     <i>Home → walk → Coffee → subway → Penn</i>.</li>
   <li><b>Stamp short stops</b>Grabbing a coffee or picking something up takes less than the ~5 minutes TripLibre needs to notice a stop.
     Tap <b>Stamp this moment</b> on Today while you're there: no form, nothing to fill in.</li>
@@ -86,6 +88,16 @@ to the database: it does not appear in your diary, stats, widgets, backups or ex
   <li><b>Name new places once</b>The first time you stop somewhere, it's an unnamed place. Name it (e.g. "Home", "Lab") and pick a category;
     every future visit is recognised automatically.</li>
 </ol>
+
+<h2 id="diary-updates">When the diary updates</h2>
+<p>TripLibre updates the diary when you arrive somewhere, every 10 minutes while you move, and when iOS wakes it for a visit.
+The line at the end of Today says when that last happened (<i>Diary updated 5 minutes ago</i>).</p>
+<ul>
+  <li><b>Not in your diary yet</b>: a dashed row at the end of the day for movement that is recorded but not a trip yet. It
+    becomes one once you've stopped somewhere for about 5 minutes. <b>Update</b> checks right away; so does pulling the
+    diary down.</li>
+  <li><b>Couldn't update your diary</b>: the last update failed. Your recorded data is safe; tap <b>Try again</b>.</li>
+</ul>
 
 <h2>Home Screen widgets</h2>
 <p>To check on TripLibre without opening it, long-press the Home Screen, tap <b>Edit › Add Widget</b> and search for <b>TripLibre</b>.
@@ -140,10 +152,14 @@ answered goes away right away.</p>
 <ul>
   <li><b>Mode</b>: set the trip's mode, or change individual segments (e.g. <code>walk → subway → walk</code>).
     <i>Reset to automatic</i> undoes your choice.</li>
+  <li><b>I changed mode on the way</b>: adds a segment from the time you switched. Tap a segment to change its mode or times,
+    or to remove it. The trip stays one trip.</li>
   <li><b>Purpose</b>: the activity at the destination (work, school, meal, shopping, social…). Defaults come from the place category.</li>
-  <li><b>I stopped somewhere (split trip)</b>: the trip becomes two trips with a visit in between.</li>
+  <li><b>I stopped somewhere (split trip)</b>: the trip becomes two trips with a visit in between. Choose a place or tap the map
+    where you stopped; without either, the stop goes where GPS last saw you.</li>
   <li><b>This trip didn't happen</b>: removes it and joins the visits before and after.</li>
   <li><b>Notes</b>: free text, exported with the trip.</li>
+  <li><b>Details</b>: where the trip came from and every change you made to it.</li>
 </ul>
 
 <h3>Visits</h3>
@@ -199,10 +215,12 @@ the next trip on that route gets that mode automatically.</p></div>
 
 <h2>Places, flights and life phases</h2>
 <ul>
-  <li><b>Places</b>: categories include home, work/school, café, restaurant, grocery, shopping, recreation, transit station,
-    airport, hotel, friend/family, medical. Categories drive default trip purposes and the "time away from home" metric.
+  <li><b>Places</b>: 29 categories in a searchable list, from home, work/school and café to gym, pharmacy, parking and
+    post / mailing service. If none fits, type your own; it is saved as <i>Other</i> with your name for it. Categories drive default trip purposes and the "time away from home" metric.
     Use <i>Merge into another place…</i> when one place was detected twice. <i>Floor / unit</i> (e.g. "Floor 2",
-    "Suite 400") tells apart places in the same building when you <a href="#saved-places-nearby">review a stop</a>.</li>
+    "Suite 400") tells apart places in the same building when you <a href="#saved-places-nearby">review a stop</a>.
+    <i>Radius</i> sets how close a stop must be to count as this place. <i>This isn't a real place</i> deletes the place and its
+    visits and joins the trips around them.</li>
   <li id="brands"><b>Brands (chains)</b>: several places of one chain, such as two McDonald's, can be grouped under one
     brand to see the time you spent there in total. When you name a place like one you already saved, TripLibre asks
     <i>Group under McDonald's?</i>; choose <i>Group with brand</i> or <i>Keep separate</i>. You can also use
@@ -215,19 +233,50 @@ the next trip on that route gets that mode automatically.</p></div>
   <li><b>Life phases</b>: named date ranges such as "Fall 2026" or "Summer internship". Stats can compare any two phases side by side.</li>
 </ul>
 
+<h2 id="diary-agent">Diary agent</h2>
+<p><span class="status exploratory">Experimental</span> Off by default. Turn on Settings › Experimental › <b>Diary agent</b> and an
+<b>Agent</b> tab appears. It looks like a chat, but it follows fixed rules on your iPhone: there is no AI model, and nothing is sent
+anywhere. It is in English only.</p>
+<ul>
+  <li><b>Recap</b>: the day's trips, places and distance, as a chain of stops and modes.</li>
+  <li><b>What was this stop?</b> It asks about stops of 10 minutes to 8 hours at a place with no name, if you gave them no purpose
+    and haven't touched them. Answer with one tap (meal, shopping, personal business, social, pick up / drop off, other) or
+    <b>Skip this stop</b>.</li>
+  <li><b>Mode suggestions</b>: if you corrected earlier trips between the same two places and most of those corrections agree (at least
+    two), it proposes that mode for the new trip and shows why. For other trips that need review it asks you to pick one. <b>Accept and lock</b> saves it like any correction.</li>
+  <li><b>Questions</b>: how you get around, how far, how many trips and where you spend your time. It matches keywords and compares
+    the last 30 days with the 30 before.</li>
+</ul>
+<p>Every answer you give is an ordinary correction: logged, locked against rebuilds, and exported like the others.</p>
+
 <h2>Settings</h2>
 <div class="table-wrap"><table>
   <tr><th>Section</th><th>Options</th></tr>
   <tr><td>Language</td><td>English, 简体中文, 繁體中文, Français, Deutsch, Español, Português, Русский, العربية, 日本語, 한국어, or <i>System default</i> (follows the iPhone). See <a href="#languages">Languages</a>.</td></tr>
   <tr><td>Help</td><td><b>Replay tutorial</b> opens the <a href="#sample-day-tutorial">sample day</a> again. <b>How tracking works</b> lists <a href="#what-tracking-can-miss">what tracking needs and can miss</a>.</td></tr>
-  <tr><td>Collection</td><td><i>Record location</i> on/off, accuracy (Balanced / Precise), permission status.</td></tr>
+  <tr><td>Collection</td><td><i>Record location</i> on/off, accuracy (Balanced / Precise). Shows the location permission, whether the collector is moving or stationary, the last fix and whether motion data is available.</td></tr>
   <tr><td>Privacy</td><td><i>Look up addresses (Apple)</i>, off by default. When on, one place coordinate at a time is sent to Apple's geocoder.</td></tr>
-  <tr><td>Display</td><td>Units: metric or imperial. <i>Saved places nearby</i>: how far from a stop to look for your
+  <tr><td>Display</td><td>Units: system, metric or imperial. <i>Saved places nearby</i>: how far from a stop to look for your
     saved places when you review it (50 m to 500 m, 150 m by default).</td></tr>
   <tr><td>Export for analysis</td><td>Range (everything or last 30 days), <i>Include raw GPS points</i>, <b>Create export</b>, then share the files.</td></tr>
   <tr><td>Import</td><td>Past trips (CSV), flights (CSV), GPX tracks. Formats below.</td></tr>
-  <tr><td>Database</td><td>Rebuild the last 7 days or everything from raw data, back up now, delete backups, erase all data (asks once; hold the button to erase).</td></tr>
+  <tr><td>Data</td><td>Rebuild the last 7 days or everything from raw data; <i>Daily backup</i> on/off; <b>Back up database now</b>;
+    <b>Copy daily snapshots to Files</b>; <b>Delete backups…</b>; erase all data (asks once; hold the button to erase). See <a href="#backups">Backups</a>.</td></tr>
+  <tr><td>Experimental</td><td><i>Diary agent</i>, off by default. See <a href="#diary-agent">Diary agent</a>.</td></tr>
+  <tr><td>Database</td><td>Read-only: how many records you have, the schema version, the last diary update, and the stay radius and minimum stop time in use.</td></tr>
 </table></div>
+
+<h3 id="backups">Backups</h3>
+<ul>
+  <li><b>Daily backup</b> (on by default) copies the database once a day to a private folder inside the app and keeps the last 7 copies. The Files app can't
+    show these copies and your iPhone's own backup skips them.</li>
+  <li><b>Back up database now</b> saves a copy to <i>Files › On My iPhone › TripLibre › Backups</i>, whether the daily backup is on
+    or off. The newest 7 are kept.</li>
+  <li><b>Copy daily snapshots to Files</b> puts the daily copies in the same folder, so you can move them off the phone.</li>
+  <li><b>Delete backups…</b> removes the daily copies and the ones in Files. Your diary and exports are not touched.</li>
+</ul>
+<p>All of them are deleted with the app, so copy one to a computer before you remove TripLibre. What each copy contains is on the
+<a href="privacy.html#what-is-stored">Privacy</a> page.</p>
 
 <h2 id="languages">Languages</h2>
 <p>TripLibre is available in 11 languages. Settings › <b>Language</b> lists each one by its own name; <i>System default</i>
@@ -269,7 +318,7 @@ as: existing place by name or code (an airport is a place saved with its IATA co
 for that period are then rebuilt automatically.</p>
 
 <h2>Battery</h2>
-<p>GPS runs only while you're moving. When you stop, TripLibre turns it off and relies on a 150 m geofence plus iOS visit
+<p>GPS runs only while you're moving. When you stop for about 3 minutes, TripLibre turns it off and relies on a 150 m geofence plus iOS visit
 events. Expect a few percent per day for a typical urban routine; <i>Precise</i> accuracy costs more.</p>
 
 </article></main>

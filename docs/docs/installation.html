@@ -57,7 +57,9 @@ cd TripLibre</code></pre></li>
     Settings › Privacy &amp; Security › <b>Developer Mode</b> (the phone restarts).</li>
   <li><b>Build and install</b>
 <pre data-lang="bash"><code>make phone</code></pre>
-    <p>When you see <code>✓ Installed</code> you're done. Alternatively open <code>HHT.xcodeproj</code>, pick your iPhone as the
+    <p>This builds an optimized Release version of the code you have checked out. When you see <code>✓ Installed</code> you're done.
+    If the build fails, nothing is installed and the full log is in <code>.build-xcode/phone-build.log</code>. For a debuggable
+    build, run <code>CONFIG=Debug ./scripts/install-phone.sh</code>. Alternatively open <code>HHT.xcodeproj</code>, pick your iPhone as the
     run destination and press <kbd>▶</kbd>.</p></li>
   <li><b>Trust the developer profile</b>On the phone: Settings › General › VPN &amp; Device Management › your Apple ID › <b>Trust</b>.</li>
   <li><b>Grant permissions</b>Open TripLibre › <i>Allow location &amp; start</i> › allow <i>While Using</i>, then

@@ -23,17 +23,23 @@ unless you export it yourself. This page lists every exception, and every statem
 
 <h2>What is stored</h2>
 <p>One SQLite file inside the app's sandbox (<code>Library/Application Support/HHT/travel.sqlite</code>) holds raw GPS fixes,
-CoreMotion activity, inferred and corrected visits and trips, your places, flights, life phases, stamps you tapped, and the audit log.
+CoreMotion activity, inferred and corrected visits and trips, your places and the brands
+you grouped them under, flights, life phases, stamps you tapped, costs you entered, and the audit log.
 A stamp keeps only a coarse location (rounded to about 110 m) and doesn't need a precise fix to be saved.</p>
 <ul>
-  <li><b>Daily backups</b>: a full copy of the database goes to <code>Documents/Backups</code> once a day (the last 7 are kept).</li>
+  <li><b>Daily backup</b>: once a day a full copy of the database goes to <code>Library/Application Support/HHT/Snapshots</code>
+    (the last 7 are kept). The Files app can't show that folder, and it is left out of iCloud and computer backups. It is on by
+    default; turn it off in Settings › Data › <i>Daily backup</i>.</li>
+  <li><b>Backups you ask for</b>: <i>Back up database now</i> and <i>Copy daily snapshots to Files</i> (Settings › Data) write to
+    <code>Documents/Backups</code>, whether the daily backup is on or off. Back up now keeps the newest 7 there.</li>
   <li><b>Exports</b> go to <code>Documents/Exports</code>, one folder per export.</li>
   <li><b>Widgets</b>: a small summary file (<code>widget-snapshot.json</code>) sits in the app's App Group container.
     It holds counts, times and the names of places you named yourself: no GPS points, routes, coordinates or addresses.</li>
   <li><b>Settings</b> (switches like <i>Look up addresses</i>, and the app language) are kept in the app's preferences.
     Translations ship inside the app; choosing a language downloads nothing.</li>
 </ul>
-<p>Backups and exports are visible in the Files app under <i>On My iPhone › TripLibre</i>.</p>
+<p>Exports and the backups you ask for are visible in the Files app under <i>On My iPhone › TripLibre</i>. Version 2.2.0 and
+earlier also put the daily backups there; those copies stay until you remove them with <i>Delete backups…</i>.</p>
 <p>The <b>sample-day tutorial</b> (Try a demo, Settings › Help › Replay tutorial) uses a made-up day held in memory
 while it is on screen. It is never written to the database, so it does not appear in your diary, stats, widgets,
 backups or exports.</p>
@@ -49,19 +55,22 @@ these cases:</p>
   <tr><td>Whatever you choose to share</td><td>Export › Share</td><td>The destination you pick</td></tr>
 </table></div>
 <p>Suggesting which of your saved places a stop was (<i>Is this one of your places?</i> on a visit, <i>Which place
-was this?</i> on Today) only reads the database on your iPhone: no place service is asked and no location is sent.</p>
+was this?</i> on Today) and suggesting a brand for a place only read the database on your iPhone: no place service is asked
+and no location is sent. The experimental <i>Diary agent</i> (off by default) also runs on the iPhone with fixed rules: no AI
+model, and nothing you type is sent anywhere.</p>
 <p>Map tiles reveal the area you are looking at to Apple, like any map app. TripLibre has no server of its own, so the
 developer never receives anything.</p>
 
 <div class="callout warn"><div class="ic">!</div>
 <p>Your iOS device backup (iCloud or Finder) includes the app's container, like any other app's data, and that includes
-the database and the daily backups. Turn off iCloud Backup for TripLibre if you don't want that.</p></div>
+the database, your exports and any backups in Files, but not the daily snapshots. Turn off iCloud Backup for TripLibre if you don't want that.</p></div>
 
 <h2>What an export contains</h2>
 <p>An export is the main way data leaves your phone, so it is worth knowing exactly what is in one.</p>
 <ul>
-  <li>The <i>Range</i> picker (<i>Everything</i> or <i>Last 30 days</i>) limits trips, segments, visits and stamps in the
-    CSV, JSON and GeoJSON files. Places, flights, life phases and the audit log are always complete.</li>
+  <li>The <i>Range</i> picker (<i>Everything</i> or <i>Last 30 days</i>) limits trips, segments, visits, stamps, costs,
+    raw GPS points and motion records in the CSV, JSON and GeoJSON files. Places, brands, flights, life phases and the audit
+    log are always complete.</li>
   <li>The <i>Include raw GPS points</i> switch (on by default) controls <code>raw_location_points.csv</code> and
     <code>motion_activities.csv</code>.</li>
   <li><b>Every export also contains <code>travel.sqlite</code>, a complete copy of the database, whatever the range and the
@@ -80,9 +89,11 @@ snapshot following the same choice (see the <a href="https://hhtdiary.org/roadma
     GeoJSON exports, but stay in the database (and in <code>data.json</code> and <code>travel.sqlite</code>) for the
     audit trail until you erase.</li>
   <li><b>Export everything</b> at any time as CSV, JSON, GeoJSON or SQLite.</li>
-  <li><b>Erase all data</b> (it asks you to confirm) deletes every raw point, motion record, visit, trip, place, flight,
-    stamp, life phase and audit entry from the database, and the widget summary is rewritten as empty. Backups and
-    exports in Files are left for you to delete yourself.</li>
+  <li><b>Erase all data</b> (it asks you to confirm) deletes every raw point, motion record, visit, trip, place, brand, flight,
+    stamp, cost, life phase and audit entry from the database, and the widget summary is rewritten as empty. It does not
+    touch backups or exports.</li>
+  <li><b>Delete backups…</b> (Settings › Data) removes the daily snapshots and the database backups in Files. Delete exports
+    yourself in the Files app.</li>
   <li><b>Delete the app</b> to remove everything in its container at once, including the database and the backups and
     exports stored in it. Copies you shared, and device backups, are not affected.</li>
 </ul>
@@ -107,9 +118,10 @@ study, make sure you know who will hold it, for how long, and how to withdraw. S
 <a href="research.html#privacy-and-ethics">Research uses &amp; limitations</a>.</p>
 
 <h2>App Store privacy details</h2>
-<p><span class="status available">Available</span> The <a href="https://apps.apple.com/us/app/triplibre-your-trip-diary/id6826907636">App Store version</a> is the same app with the same
-behaviour. Its App Store privacy details were written from this page, and this page will be updated if anything about
-data handling changes.</p>
+<p><span class="status available">Available</span> The <a href="https://apps.apple.com/us/app/triplibre-your-trip-diary/id6826907636">App Store version</a> is the same app, built from
+this repository. This page describes the current source code, which can be ahead of the latest release: the
+<a href="https://github.com/hhtdiary/TripLibre/blob/main/CHANGELOG.md">changelog</a> lists what is not released yet, including
+the private daily backups described above. This page is updated whenever data handling changes.</p>
 
 <h2>Verifying it yourself</h2>
 <p>Because TripLibre is open source, you don't have to take this page's word for it. All network access is in two places:</p>

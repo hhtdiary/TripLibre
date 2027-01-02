@@ -25,7 +25,8 @@ Implemented in `App/Location/LocationCollector.swift`.
   also queried whenever inference runs.
 - Tapping *Stamp this moment* (docs/inference.md §8) wakes the collector from stationary into moving mode, so the short
   stop and the walk away from it get fixes; the usual 3-minute rule puts it back to sleep if nothing moves.
-- A background refresh task (`com.zyang91.hht.refresh`, ~every 2 h when iOS allows) runs inference and the daily backup.
+- A background refresh task (`com.zyang91.hht.refresh`, ~every 2 h when iOS allows) runs inference (if needed) and the daily backup (if it is
+  switched on).
 - Inference is kept caught up in the background, so opening the app has little or nothing left to resolve: it runs on
   arrival (`stationary_marker`), every 10 min while moving (`LocationCollector.catchUpInterval`), when iOS reports a
   visit, on background relaunch and in the refresh task. Apart from arrival, these run only if raw points have arrived

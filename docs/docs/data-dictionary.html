@@ -19,7 +19,7 @@
 <p class="eyebrow">Reference</p>
 <h1>Data dictionary</h1>
 <p class="lede">What you get when you export from TripLibre: each file, each column, and the rules for times, units, IDs and
-missing values. Written for researchers receiving an export. It describes schema version 5, the current one.</p>
+missing values. Written for researchers receiving an export. It describes schema version 10, the current one.</p>
 <p>For the database internals (every table and migration), see
 <a href="https://github.com/hhtdiary/TripLibre/blob/main/docs/data-model.md"><code>docs/data-model.md</code></a>. For a
 shorter overview, see <a href="data.html">Data model &amp; export</a>. All examples on this page come from the synthetic
@@ -90,7 +90,7 @@ test fixture that CI exports on every run, not from a real person.</p>
   <tr><td><code>expenses.csv</code></td><td>CSV</td><td>Yes</td><td>Costs the user entered.</td></tr>
   <tr><td><code>flights.csv</code>, <code>life_phases.csv</code>, <code>audit_log.csv</code></td><td>CSV</td><td>No</td><td>As stored.</td></tr>
   <tr><td><code>raw_location_points.csv</code>, <code>motion_activities.csv</code></td><td>CSV</td><td>Yes</td><td>Only when <i>Include raw GPS points</i> is on.</td></tr>
-  <tr><td><code>data.json</code></td><td>JSON</td><td>Visits, trips, segments, stamps, expenses</td><td>All tables except raw points and motion.</td></tr>
+  <tr><td><code>data.json</code></td><td>JSON</td><td>Visits, trips, segments, stamps and expenses only</td><td>All tables except raw points and motion.</td></tr>
   <tr><td><code>places.geojson</code>, <code>trips.geojson</code>, <code>trip_ends.geojson</code></td><td>GeoJSON</td><td>Trips only</td><td>Points and LineStrings for GIS.</td></tr>
   <tr><td><code>travel.sqlite</code></td><td>SQLite</td><td><b>No</b></td><td>The <b>complete</b> database, raw points included, whatever the options.</td></tr>
   <tr><td><code>README.txt</code></td><td>Text</td><td>—</td><td>A short guide to the files.</td></tr>
@@ -187,14 +187,16 @@ afterwards was deliberate.</p>
 <h3>audit_log.csv</h3>
 <p><code>id, ts, time_utc, entity_type, entity_id, action, field, old_value, new_value</code>. One row per correction.
 <code>entity_type</code>: <code>visit</code>, <code>trip</code>, <code>trip_segment</code>, <code>place</code>,
-<code>flight</code>, <code>stamp</code>. <code>action</code> includes <code>set_mode</code>, <code>set_purpose</code>,
+<code>place_group</code>, <code>flight</code>, <code>stamp</code>, <code>expense</code>. <code>action</code> includes <code>set_mode</code>, <code>set_purpose</code>,
 <code>set_place</code>, <code>set_times</code>, <code>merge</code>, <code>split</code>, <code>delete</code>,
-<code>confirm</code>, <code>create</code>. Values are stored as text and may contain place names or IDs.</p>
+<code>confirm</code>, <code>create</code>, <code>group</code>, <code>ungroup</code>. Values are stored as text and may contain place names or IDs.</p>
 
 <h3>flights.csv and life_phases.csv</h3>
-<p>Flights: <code>flight_id</code> (repeated as <code>id</code>), <code>trip_id</code>, <code>date</code>, airport codes and
-coordinates, times, airline, flight number, aircraft, seat, cabin, <code>distance_m</code>, <code>booking_reference</code>,
-notes, source. Life phases: <code>id, name, kind, start_date, end_date</code> (inclusive; empty = ongoing),
+<p>Flights: <code>flight_id, id, trip_id, journey_id, date, origin_code, destination_code, origin_lat, origin_lon,
+destination_lat, destination_lon, departure_ts, departure_utc, arrival_ts, arrival_utc, airline, flight_number,
+aircraft_type, seat, cabin, distance_m, booking_reference, notes, source, created_at, updated_at</code>.
+<code>flight_id</code> repeats <code>id</code>; <code>journey_id</code> is reserved and always empty for now; a detected flight takes
+its coordinates from the stops at each end, and one you typed or imported has them only for airports you saved as a place with that code. Life phases: <code>id, name, kind, start_date, end_date</code> (inclusive; empty = ongoing),
 <code>notes</code>.</p>
 
 <h2>Codes</h2>
@@ -205,30 +207,31 @@ commuter_rail intercity_rail coach shuttle ferry airplane other unknown</code>. 
 escort other</code>.</p>
 <p><b>Place categories</b>: <code>home work_school restaurant cafe grocery shopping recreation entertainment airport
 rail_station transit_station hotel friend_family medical other stadium event_venue museum library convenience_store
-gas_station bar gym pharmacy bank civic religious parking</code>. Codes are never renamed between versions.</p>
+gas_station bar gym pharmacy bank civic religious parking postal</code>. Codes are never renamed between versions.</p>
 
 <h2>JSON, GeoJSON and SQLite</h2>
 <h3>data.json</h3>
 <p>One object: <code>format</code> (<code>"hht-personal-travel-diary"</code>), <code>schema_version</code>,
 <code>exported_at</code>, <code>range</code> (<code>null</code> for everything), then one array per table:
-<code>places, visits, trips, trip_segments, flights, journeys, journey_members, life_phases, stamps, expenses, audit_log</code>.
+<code>places, place_groups, visits, trips, trip_segments, flights, journeys, journey_members, life_phases, stamps, expenses, audit_log</code>.
 Rows are the database columns as stored: times are Unix seconds, and <code>trips.purpose</code> is the explicit purpose
 only (the CSV's <code>purpose</code> is the resolved one).</p>
-<pre data-lang="text"><code>{"format": "hht-personal-travel-diary", "schema_version": 5, "range": null,
+<pre data-lang="text"><code>{"format": "hht-personal-travel-diary", "schema_version": 10, "range": null,
  "trips": [{"id": "25da27b4-…", "departure_ts": 1789473615, "arrival_ts": 1789475265,
             "mode_auto": "walk", "mode_user": "bicycle", "purpose": null, "deleted": 0, …}], …}</code></pre>
 
 <h3>GeoJSON</h3>
 <ul>
-  <li><code>places.geojson</code>: a Point per active place, with <code>place_id, name, category, visit_count, total_dwell_h</code> and first/last visit.</li>
+  <li><code>places.geojson</code>: a Point per active place, with <code>place_id, name, category, category_custom, code, unit, radius_m, city, country, group_id, group_name, visit_count, total_dwell_h</code> and first/last visit.</li>
   <li><code>trips.geojson</code>: a LineString per trip with a route, with <code>trip_id, person_day_id, trip_seq, mode, purpose, departure_local, arrival_local, distance_m, origin, destination</code>.</li>
-  <li><code>trip_ends.geojson</code>: two Points per trip (<code>end</code> = <code>origin</code> / <code>destination</code>).</li>
+  <li><code>trip_ends.geojson</code>: two Points per trip, with <code>trip_id, end, place_id, place_name, time_local, mode</code> (<code>end</code> is <code>origin</code> or <code>destination</code>).</li>
 </ul>
 
 <h3>travel.sqlite</h3>
 <p>A full copy of the app's database. Open it with <code>sqlite3</code>, DuckDB, R (DBI), pandas or QGIS. The views
 <code>v_trips</code> and <code>v_visits</code> leave out deleted rows and add <code>mode_final</code>,
-<code>purpose_final</code> and <code>duration_s</code>.</p>
+<code>purpose_final</code> and <code>duration_s</code>; <code>v_visits</code> also has <code>place_group_id</code> and
+<code>place_group_name</code>.</p>
 
 <h2>Loading in Python</h2>
 <pre data-lang="python"><code>from hht import load
@@ -249,9 +252,10 @@ run that the CSV and SQLite versions of one export agree. More helpers are on th
 <ul>
   <li>The database schema version is stored in SQLite's <code>PRAGMA user_version</code>, shown in Settings › Database,
     and written to <code>data.json</code> and <code>README.txt</code> in every export.</li>
-  <li>Migrations only ever add (<code>Schema.swift</code>). Columns and codes are not renamed or removed, so code written
-    for an older export keeps working.</li>
-  <li>History: v1 initial schema · v2 places can be deleted · v3 stamps · v4 more place categories · v5 custom place types · v6 costs · v7 visit place status and place floor / unit (saved places nearby).</li>
+  <li>Migrations never rename or remove an exported column or code (<code>Schema.swift</code>), so code written for an older
+    export keeps working. The one table ever dropped, <code>airports</code> (v9), was an unused lookup list that exports
+    never listed as a file.</li>
+  <li>History: v1 initial schema · v2 places can be deleted · v3 stamps · v4 more place categories · v5 custom place types · v6 costs · v7 visit place status and place floor / unit (saved places nearby) · v8 Post / Mailing service places count as personal business · v9 unused <code>airports</code> table dropped · v10 brands (<code>place_groups</code>, <code>places.group_id</code>).</li>
   <li>A formal, machine-readable schema file for exports is <span class="status planned">Planned</span>.</li>
 </ul>
 

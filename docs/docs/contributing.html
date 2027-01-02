@@ -27,6 +27,7 @@ cd TripLibre
 brew install xcodegen swiftlint swiftformat
 make test     # core tests, no simulator needed
 make sim      # run the app with demo data
+make ui-test  # UI flows + accessibility audits in the simulator (slow, not run by CI)
 make lint     # docs JS/CSS/HTML + accessibility, Markdown, Python, Swift, string catalogs (needs node + ruff)</code></pre>
 <p>Changing Swift? <code>make swift-lint</code> runs the same SwiftLint and SwiftFormat checks as CI. SwiftLint only enforces
 correctness and VoiceOver rules (<code>.swiftlint.yml</code>); violations that already existed are listed in
@@ -44,6 +45,7 @@ dark theme, and runs axe-core's WCAG 2.1 AA rules against the finished page, inc
   <tr><td>Improve visit / trip / mode detection</td><td><code>Inference/</code> and <code>InferenceConfig</code>; add a fixture scenario in <code>Tests/HHTCoreTests/InferenceTests.swift</code></td></tr>
   <tr><td>Add a correction</td><td><code>Editing/EditService.swift</code>; always write <code>audit_log</code> and set <code>user_status</code></td></tr>
   <tr><td>Change the schema</td><td><code>Database/Schema.swift</code>; add a new migration, never edit an old one</td></tr>
+  <tr><td>Change a calendar or dialog</td><td><code>App/Screens/CalendarViews.swift</code> and <code>App/Support/ToonDialog.swift</code>; use these instead of system date pickers and alerts</td></tr>
   <tr><td>Add a metric</td><td><code>Analytics/MobilityMetrics.swift</code>, mirrored in <code>analysis/hht.py</code> and <code>docs/analytics.md</code></td></tr>
   <tr><td>Add an export column</td><td><code>Export/Exporter.swift</code>; the Python contract check (<code>make export-check</code>) must still pass</td></tr>
   <tr><td>Change background collection</td><td><code>App/Location/LocationCollector.swift</code>; test on a real device, the simulator can't reproduce it</td></tr>
@@ -125,7 +127,8 @@ Japanese and Korean. Strings live in <code>App/Localizable.xcstrings</code>, key
 <h2 id="real-device-testing">Real-device testing</h2>
 <p>Every change to the app's behaviour must be tested on a <b>physical iOS device</b> before you open a pull request.
 Simulator runs, automated tests and AI-assisted code review are not enough on their own: background location, motion and
-battery behave differently on a real phone. <code>make phone</code> builds and installs the app on a USB-connected iPhone.
+battery behave differently on a real phone. <code>make phone</code> builds a Release version and installs it on a USB-connected iPhone
+(<code>CONFIG=Debug ./scripts/install-phone.sh</code> for a debuggable one).
 Documentation-only changes are exempt.</p>
 <p>In the pull request (the template asks for this), include:</p>
 <ul>
@@ -143,7 +146,9 @@ cannot be merged.</p>
 <h2>Before opening a pull request</h2>
 <ol class="steps">
   <li><b>Run the checks CI runs</b>
-<pre data-lang="bash"><code>make ci</code></pre></li>
+<pre data-lang="bash"><code>make ci</code></pre>
+    <p>If you changed a screen, run <code>make ui-test</code> too: CI doesn't. On GitHub, the macOS jobs (core tests and app builds) are
+    skipped when a pull request only touches docs.</p></li>
   <li><b>Regenerate the project</b> if you touched <code>project.yml</code>: <code>make project</code>, and commit <code>HHT.xcodeproj</code>. CI fails if they differ.</li>
   <li><b>Update docs</b>: the markdown specs in <code>docs/*.md</code> and these pages if behaviour changed.</li>
   <li><b>Test on a real device</b> if the change affects the app, and note the device, iOS version, scenarios and
