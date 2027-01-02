@@ -32,7 +32,7 @@ sim: build       ## install + launch in the simulator with demo data (SIM_NAME="
 	xcrun simctl install "$(SIM_NAME)" $(BUILD_DIR)/Build/Products/Debug-iphonesimulator/HHT.app
 	xcrun simctl launch "$(SIM_NAME)" com.zyang91.hht -hhtDemo YES
 
-phone: project   ## build, sign and install on the USB-connected iPhone (also renews the 7-day signature)
+phone: project   ## build (Release), sign and install on the USB-connected iPhone (also renews the 7-day signature)
 	./scripts/install-phone.sh
 
 ui-test: project ## XCUITest flows + accessibility audits in the simulator (SIM_NAME="iPhone 17" or SIM_ID=<udid>; ONLY=HHTUITests/CoreFlowTests)

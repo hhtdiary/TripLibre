@@ -111,7 +111,8 @@ with no trip and no user-entered details are removed.
 
 `processNew()` runs on launch, on foreground, when the collector declares a stop, and from background refresh.
 It reprocesses from the arrival of the latest visit, loading `contextMargin` [30 min] of earlier fixes so the anchor
-stay is detected exactly as in a full run. `process(from:to:)` rebuilds any range (window widened to whole visits).
+stay is detected exactly as in a full run. `process(from:to:)` rebuilds any range (window widened to whole visits; a stop
+deleted while still open, which has no departure, counts only until the next visit begins).
 
 Rules that keep user corrections safe:
 

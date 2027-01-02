@@ -113,8 +113,8 @@ public final class InferenceEngine {
     public func process(from requestedStart: Date, to requestedEnd: Date, now: Date = Date()) throws -> Report {
         // widen to visit boundaries so we never cut a stay in half
         var from = requestedStart, to = min(requestedEnd, now)
-        if let v = try store.visits(overlapping: from, from, includeDeleted: true).first { from = min(from, v.arrival) }
-        if let v = try store.visits(overlapping: to, to, includeDeleted: true).last {
+        if let v = try visitsCovering(from).first { from = min(from, v.arrival) }
+        if let v = try visitsCovering(to).last {
             to = max(to, min(v.departure ?? now, now))
         }
 
@@ -299,6 +299,15 @@ public final class InferenceEngine {
     }
 
     // MARK: - Helpers
+
+    /// Visits whose time covers `t`, for widening a window. A stop deleted while still open never gets a departure;
+    /// it covers `t` only while no later visit has begun, otherwise it would pull every window back to its arrival.
+    private func visitsCovering(_ t: Date) throws -> [Visit] {
+        let vs = try store.visits(overlapping: t, t, includeDeleted: true)
+        guard vs.contains(where: { $0.deleted && $0.departure == nil }) else { return vs }
+        let latest = try store.db.query("SELECT MAX(arrival_ts) AS t FROM visits WHERE arrival_ts <= ?", t).first?.date("t")
+        return vs.filter { !($0.deleted && $0.departure == nil) || $0.arrival >= (latest ?? .distantPast) }
+    }
 
     private func resolvePlace(for c: Coordinate, report: inout Report) throws -> Place {
         if let p = try store.matchPlace(c, slack: config.placeMatchSlack) {

@@ -55,6 +55,11 @@ single summary, so release notes aren't kept anywhere else in the repository.
   10 minutes while moving, and when iOS reports a visit) instead of when the app comes to the foreground, which only
   runs inference if something is still unresolved. Screens read from a separate query-only SQLite handle, so the diary
   stays usable while an update is running, and location fixes recorded during an update are queued instead of blocking.
+- **Inference no longer slows down as the diary grows**: a stop removed while you were still there has no departure, and
+  it pulled every later run back to the day it was removed, so each update reprocessed weeks of data. Such a stop now
+  only counts until the next one begins. Motion history is also looked up by binary search, which makes a full rebuild
+  faster. `scripts/install-phone.sh` now installs an optimized Release build and stops if the build fails, instead of
+  installing an older one.
 
 ## 2.2.0 — 2026-11-12
 
